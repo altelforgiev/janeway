@@ -233,26 +233,30 @@ section.meta.hide-for-small-only .olh-banner-heading {
   padding: 0.9rem 1.25rem 1rem;
   border-radius: 0.75rem;
   color: #ffffff;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: rgba(0, 0, 0, 0.7);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  text-shadow: none !important;
   z-index: 2;
 }
 
-@supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+@supports ((-webkit-backdrop-filter: blur(14px)) or (backdrop-filter: blur(14px))) {
   section.meta.hide-for-small-only .olh-banner-heading {
-    background-color: rgba(0, 0, 0, 0.64);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background-color: rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
   }
 }
 
 section.meta.hide-for-small-only .olh-banner-heading,
 section.meta.hide-for-small-only .olh-banner-heading h1,
+section.meta.hide-for-small-only .olh-banner-heading h1.text-with-shadow,
+section.meta.hide-for-small-only .olh-banner-heading .text-with-shadow,
 section.meta.hide-for-small-only .olh-banner-heading p,
 section.meta.hide-for-small-only .olh-banner-heading pre,
 section.meta.hide-for-small-only .olh-banner-heading a {
   color: #ffffff;
+  text-shadow: none !important;
 }
 
 section.meta.hide-for-small-only .olh-banner-heading h1 {
@@ -261,8 +265,11 @@ section.meta.hide-for-small-only .olh-banner-heading h1 {
 
 body.dark-theme section.meta.hide-for-small-only .olh-banner-heading,
 body.dark-theme section.meta.hide-for-small-only .olh-banner-heading h1,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading h1.text-with-shadow,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading .text-with-shadow,
 body.dark-theme section.meta.hide-for-small-only .olh-banner-heading p,
 body.dark-theme section.meta.hide-for-small-only .olh-banner-heading pre,
 body.dark-theme section.meta.hide-for-small-only .olh-banner-heading a {
   color: #ffffff;
+  text-shadow: none !important;
 }
