@@ -215,3 +215,54 @@ body.dark-theme .reveal .lead {
 body.dark-theme .reveal .close-button {
   color: #e8edf3;
 }
+
+/* JAN-17: article hero title plate (desktop/tablet photo banner only).
+   The mobile title lives in section.meta.show-for-small-only and has no photo;
+   these selectors do not apply there. Article body type is not changed. */
+section.meta.hide-for-small-only .olh-banner > .overlay::before {
+  background: transparent;
+}
+
+section.meta.hide-for-small-only .olh-banner-heading {
+  width: fit-content;
+  max-width: calc(100% - 2.5rem);
+  left: 1.25rem;
+  right: auto;
+  bottom: 1.25rem;
+  box-sizing: border-box;
+  padding: 0.9rem 1.25rem 1rem;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.82);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  z-index: 2;
+}
+
+@supports ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+  section.meta.hide-for-small-only .olh-banner-heading {
+    background-color: rgba(0, 0, 0, 0.64);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+section.meta.hide-for-small-only .olh-banner-heading,
+section.meta.hide-for-small-only .olh-banner-heading h1,
+section.meta.hide-for-small-only .olh-banner-heading p,
+section.meta.hide-for-small-only .olh-banner-heading pre,
+section.meta.hide-for-small-only .olh-banner-heading a {
+  color: #ffffff;
+}
+
+section.meta.hide-for-small-only .olh-banner-heading h1 {
+  overflow-wrap: break-word;
+}
+
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading h1,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading p,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading pre,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading a {
+  color: #ffffff;
+}
