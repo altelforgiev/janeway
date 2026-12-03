@@ -26,6 +26,7 @@
     }</script>
     {% block css %}{% endblock %}
     <link href="{% static 'BTE/css/bte-admin.css' %}" rel="stylesheet">
+    <script src="{% static 'BTE/js/bte-admin-theme.js' %}"></script>
     {% include "common/elements/favicons.html" %}
     {% if settings.HIJACK_USERS_ENABLED %}
       <link rel="stylesheet" type="text/css" href="{% static 'hijack/hijack-styles.css' %}" />
