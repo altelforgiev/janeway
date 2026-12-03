@@ -25,6 +25,7 @@
     } catch (e) {
     }</script>
     {% block css %}{% endblock %}
+    <link href="{% static 'BTE/css/bte-admin.css' %}" rel="stylesheet">
     {% include "common/elements/favicons.html" %}
     {% if settings.HIJACK_USERS_ENABLED %}
       <link rel="stylesheet" type="text/css" href="{% static 'hijack/hijack-styles.css' %}" />
