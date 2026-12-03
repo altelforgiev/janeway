@@ -47,7 +47,7 @@ def _parse(get, extended):
     f = aggregate.Filters(year=_parse_year(get.get("year")))
     if not extended:
         return f  # anonymous / non-editor requests ignore every other parameter
-    f.month = _int(get.get("month"), 1, 12)
+    f.month = _int(get.get("month"), 1, 12) if f.year != "all" else None  # a month without a year is ambiguous
     country = (get.get("country") or "").upper()
     f.country = country if CC_RE.match(country) else None
     net = get.get("network")

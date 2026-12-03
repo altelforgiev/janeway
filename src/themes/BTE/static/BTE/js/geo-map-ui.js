@@ -17,7 +17,7 @@
             title: "Extended analytics", only_editors: "visible to editors only; IP addresses are never shown",
             source: "Source", src_visits: "Site visitors", src_reads: "Article reads",
             unit: "Count", u_readers: "Unique readers", u_visits: "Visits", u_events: "Events",
-            month: "Month", whole_year: "Whole period",
+            month: "Month", whole_year: "Whole period", all_months: "All months", months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
             network: "Network type", page: "Page", article: "Article", all: "All", all_articles: "All articles",
             type: "Type", format: "Format", t_view: "View", t_download: "Download",
             sessions: "Only cookie sessions", diag: "Include bots, VPN/hosting, relays (diagnostics)",
@@ -37,7 +37,7 @@
             title: "Расширенная аналитика", only_editors: "видна только редакторам; IP-адреса не показываются никому",
             source: "Источник", src_visits: "Посетители сайта", src_reads: "Чтения статей",
             unit: "Считать", u_readers: "Уникальные читатели", u_visits: "Визиты", u_events: "События",
-            month: "Месяц", whole_year: "Весь период",
+            month: "Месяц", whole_year: "Весь период", all_months: "Все месяцы", months: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
             network: "Тип сети", page: "Страница", article: "Статья", all: "Все", all_articles: "Все статьи",
             type: "Тип", format: "Формат", t_view: "Просмотр", t_download: "Скачивание",
             sessions: "Только сессии с cookie", diag: "Показать ботов, VPN/хостинг, релеи (диагностика)",
@@ -57,7 +57,7 @@
             title: "Кеңейтілген аналитика", only_editors: "тек редакторларға көрінеді; IP мекенжайлары ешкімге көрсетілмейді",
             source: "Дереккөз", src_visits: "Сайт келушілері", src_reads: "Мақала оқулары",
             unit: "Есептеу", u_readers: "Бірегей оқырмандар", u_visits: "Кірулер", u_events: "Оқиғалар",
-            month: "Ай", whole_year: "Бүкіл кезең",
+            month: "Ай", whole_year: "Бүкіл кезең", all_months: "Барлық айлар", months: ["Қаңтар", "Ақпан", "Наурыз", "Сәуір", "Мамыр", "Маусым", "Шілде", "Тамыз", "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"],
             network: "Желі түрі", page: "Бет", article: "Мақала", all: "Барлығы", all_articles: "Барлық мақалалар",
             type: "Түрі", format: "Пішім", t_view: "Қарау", t_download: "Жүктеу",
             sessions: "Тек cookie-сессиялар", diag: "Боттарды, VPN/хостингті, релелерді қосу (диагностика)",
@@ -92,6 +92,45 @@
     }
     function num(n) { try { return Number(n).toLocaleString(lang); } catch (e) { return String(n); } }
 
+    /* ---------- period helpers (year tabs + staff Year/Month selectors share state.year) ---------- */
+    function monthLabel(y, m) {
+        var names = L.months || I18N.en.months;   // fixed names: does not depend on the browser's ICU data
+        return (names[m - 1] || String(m)) + " " + y;
+    }
+    /* months that can have data in `year`: from the first data month to the current month (whole year for past/future years) */
+    function monthsFor(year) {
+        if (String(year) === "all") return [];
+        var y = Number(year), from = 1, to = 12, now = new Date();
+        var since = state.last && state.last.since ? String(state.last.since).split("-") : null;
+        if (since && Number(since[0]) === y) from = Math.max(1, Number(since[1]) || 1);
+        if (y === now.getFullYear()) to = now.getMonth() + 1;
+        if (to < from) to = from;
+        var out = [];
+        for (var m = from; m <= to; m++) out.push(m);
+        return out;
+    }
+    function fillMonths(keep) {
+        if (!els.month) return;
+        var cur = keep ? els.month.value : "";
+        var opts = [["", t("all_months")]];
+        monthsFor(state.year).forEach(function (m) { opts.push([String(m), monthLabel(state.year, m)]); });
+        setOptions(els.month, opts);
+        els.month.value = opts.some(function (o) { return o[0] === cur; }) ? cur : "";
+        els.month.disabled = String(state.year) === "all";
+    }
+    function fillYears(payload) {
+        if (!els.year) return;
+        var opts = [["all", t("all_long")]];
+        (payload.years || []).slice().reverse().forEach(function (y) { opts.push([String(y), String(y)]); });
+        setOptions(els.year, opts);
+        els.year.value = String(state.year);
+    }
+    function setYear(y) {
+        state.year = String(y);
+        if (els.year) els.year.value = state.year;
+        fillMonths(false);   // a new year always starts with "all months"
+    }
+
     /* ---------- year tabs ---------- */
     function renderYearTabs(payload) {
         var box = document.getElementById("map-year-tabs");
@@ -109,7 +148,7 @@
             b.title = y === "all" ? t("all_long") : t("year_label") + " " + y;
             b.addEventListener("click", function () {
                 if (String(state.year) === y) return;
-                state.year = y;
+                setYear(y);
                 reload();
             });
             box.appendChild(b);
@@ -219,14 +258,8 @@
         var src = mkSelect("geo-source", t("source"));
         setOptions(src.sel, [["visits", t("src_visits")], ["reads", t("src_reads")]]);
         var unit = mkSelect("geo-unit", t("unit"));
+        var year = mkSelect("geo-year", t("year_label"));
         var month = mkSelect("geo-month", t("month"));
-        var months = [["", t("whole_year")]];
-        for (var m = 1; m <= 12; m++) {
-            var nm;
-            try { nm = new Date(2000, m - 1, 1).toLocaleDateString(lang, { month: "long" }); } catch (e) { nm = String(m); }
-            months.push([String(m), nm]);
-        }
-        setOptions(month.sel, months);
         var net = mkSelect("geo-network", t("network"), "visits");
         setOptions(net.sel, [["", t("all")]].concat(NETS.map(function (n) { return [n, t("n_" + n)]; })));
         var page = mkSelect("geo-page", t("page"), "visits");
@@ -237,7 +270,7 @@
         setOptions(fm.sel, [["", t("all")], ["pdf", "PDF"], ["xml", "XML"], ["html", "HTML"], ["other", t("p_other")]]);
         var art = mkSelect("geo-article", t("article"));
 
-        [src, unit, month, net, page, typ, fm, art].forEach(function (c) { controls.appendChild(c.wrap); });
+        [src, unit, year, month, net, page, typ, fm, art].forEach(function (c) { controls.appendChild(c.wrap); });
 
         var sess = el("label", "geo-check");
         sess.setAttribute("data-src", "reads");
@@ -254,14 +287,17 @@
         els.note = el("p", "geo-country-note"); els.note.hidden = true;
         els.tables = el("div", "geo-tables");
         panel.appendChild(els.summary); panel.appendChild(els.note); panel.appendChild(els.tables);
-        els.source = src.sel; els.unit = unit.sel; els.month = month.sel; els.network = net.sel; els.pageSel = page.sel;
+        els.source = src.sel; els.unit = unit.sel; els.year = year.sel; els.month = month.sel; els.network = net.sel; els.pageSel = page.sel;
         els.type = typ.sel; els.fmt = fm.sel; els.article = art.sel; els.session = sessCb; els.quality = diagCb;
         els.controls = controls;
 
         syncSourceUi(true);
-        [els.source, els.unit, els.month, els.network, els.pageSel, els.type, els.fmt, els.article].forEach(function (s) {
+        fillYears(state.last || {});
+        fillMonths(false);
+        [els.source, els.unit, els.year, els.month, els.network, els.pageSel, els.type, els.fmt, els.article].forEach(function (s) {
             s.addEventListener("change", function () {
                 if (s === els.source) syncSourceUi(false);
+                if (s === els.year) setYear(els.year.value);
                 reload();
             });
         });
@@ -289,7 +325,7 @@
         if (!state.built) return p;
         p.source = els.source.value;
         p.unit = els.unit.value;
-        if (els.month.value) p.month = els.month.value;
+        if (els.month.value && String(state.year) !== "all") p.month = els.month.value;
         if (els.article.value) p.article = els.article.value;
         if (p.source === "reads") {
             if (els.type.value) p.type = els.type.value;
@@ -348,10 +384,12 @@
     function renderPanel(payload) {
         if (!state.built) buildPanel();
         updateArticleOptions(payload);
+        fillYears(payload);
+        fillMonths(true);
         var tb = payload.tables || {};
         var unitLabel = { readers: t("u_readers"), visits: t("u_visits"), events: t("u_events") }[payload.unit] || "";
-        var period = payload.year === "all" ? t("all_long") : String(payload.year);
-        if (els.month.value) period += ", " + els.month.options[els.month.selectedIndex].text;
+        var period = String(state.year) === "all" ? t("all_long") : String(state.year);
+        if (els.month.value) period = els.month.options[els.month.selectedIndex].text;
         var parts = [];
         var s1 = el("strong", null, t("total") + ": " + num(payload.total || 0));
         els.summary.textContent = "";
