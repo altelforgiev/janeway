@@ -27,7 +27,7 @@
             cities: "Cities", orgs: "Organizations (network operators)", networks: "Network types", pages: "Pages",
             articles: "Articles", types: "Access type", formats: "Formats", countries: "Countries",
             total: "Total", period: "Period", since: "Data since", excluded: "Not counted (non-human or unreliable)",
-            country_filter: "Tables filtered by country", reset: "Reset",
+            country_filter: "Tables filtered by country", reset: "Reset", filters_on: "filters applied",
             no_data: "No data for this selection", err: "Could not load data"
         },
         ru: {
@@ -47,7 +47,7 @@
             cities: "Города", orgs: "Организации (операторы сети)", networks: "Типы сетей", pages: "Страницы",
             articles: "Статьи", types: "Тип доступа", formats: "Форматы", countries: "Страны",
             total: "Всего", period: "Период", since: "Данные с", excluded: "Не учтено (не люди или недостоверно)",
-            country_filter: "Таблицы отфильтрованы по стране", reset: "Сбросить",
+            country_filter: "Таблицы отфильтрованы по стране", reset: "Сбросить", filters_on: "фильтры применены",
             no_data: "Нет данных для выбранных условий", err: "Не удалось загрузить данные"
         },
         kk: {
@@ -67,7 +67,7 @@
             cities: "Қалалар", orgs: "Ұйымдар (желі операторлары)", networks: "Желі түрлері", pages: "Беттер",
             articles: "Мақалалар", types: "Қолжетімділік түрі", formats: "Пішімдер", countries: "Елдер",
             total: "Барлығы", period: "Кезең", since: "Деректер басталған күн", excluded: "Есепке алынбады (адам емес немесе сенімсіз)",
-            country_filter: "Кестелер ел бойынша сүзілген", reset: "Тастау",
+            country_filter: "Кестелер ел бойынша сүзілген", reset: "Тастау", filters_on: "сүзгілер қолданылған",
             no_data: "Таңдау бойынша деректер жоқ", err: "Деректерді жүктеу мүмкін болмады"
         }
     };
@@ -78,7 +78,7 @@
     var t = function (k) { return L[k] !== undefined ? L[k] : (I18N.en[k] !== undefined ? I18N.en[k] : k); };
     var fmt = function (s, v) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return v[k] !== undefined ? v[k] : ""; }); };
 
-    var state = { year: "all", staff: false, built: false, articles: {}, last: null };
+    var state = { year: "all", staff: false, built: false, expanded: false, stale: false, articles: {}, last: null };
     var els = {};
 
     function el(tag, cls, text) {
@@ -153,11 +153,63 @@
         if (keep && opts.some(function (o) { return o[0] === cur; })) sel.value = cur;
     }
 
+    /* Collapsible shell: the panel is collapsed on every page load; the heavy part (controls + 6 tables)
+     * is built from the payload already received only on the first expand. */
+    function ensureShell() {
+        var host = document.getElementById("map-staff-panel");
+        if (!host) return null;
+        if (!els.body) {
+            host.textContent = "";
+            var h = el("h3", "geo-head");
+            var btn = el("button", "geo-toggle");
+            btn.type = "button";
+            btn.id = "map-staff-toggle";
+            btn.setAttribute("aria-expanded", "false");
+            btn.setAttribute("aria-controls", "map-staff-body");
+            els.toggleLabel = el("span", "geo-toggle-label", t("title"));
+            els.flag = el("span", "geo-toggle-flag"); els.flag.hidden = true;
+            btn.appendChild(els.toggleLabel); btn.appendChild(els.flag); btn.appendChild(el("span", "geo-chevron"));
+            btn.lastChild.setAttribute("aria-hidden", "true");
+            btn.addEventListener("click", function () { setExpanded(!state.expanded); });
+            h.appendChild(btn);
+            var body = el("div", "geo-body");
+            body.id = "map-staff-body";
+            body.setAttribute("role", "region");
+            body.setAttribute("aria-labelledby", "map-staff-toggle");
+            body.hidden = true;
+            host.appendChild(h); host.appendChild(body);
+            els.toggle = btn; els.body = body;
+        }
+        return els.body;
+    }
+
+    function setExpanded(on) {
+        state.expanded = !!on;
+        ensureShell();
+        els.toggle.setAttribute("aria-expanded", on ? "true" : "false");
+        els.body.hidden = !on;
+        document.getElementById("map-staff-panel").classList.toggle("is-open", !!on);
+        if (on && state.last && state.last.staff && (state.stale || !state.built)) {
+            state.stale = false;
+            renderPanel(state.last);
+        }
+        updateFlag();
+    }
+
+    function updateFlag() {
+        if (!els.flag) return;
+        var sp = staffParams(), on = false;
+        Object.keys(sp).forEach(function (k) {
+            if (!((k === "source" && sp[k] === "visits") || (k === "unit" && sp[k] === "readers"))) on = true;
+        });
+        els.flag.hidden = !on;
+        els.flag.textContent = on ? "· " + t("filters_on") : "";
+    }
+
     function buildPanel() {
-        var panel = document.getElementById("map-staff-panel");
+        var panel = ensureShell();
         if (!panel) return;
         panel.textContent = "";
-        panel.appendChild(el("h3", null, t("title")));
         panel.appendChild(el("p", "geo-sub", t("only_editors")));
 
         var controls = el("div", "geo-controls");
@@ -368,7 +420,11 @@
         var panel = document.getElementById("map-staff-panel");
         if (panel) {
             panel.hidden = !state.staff;
-            if (state.staff) renderPanel(payload);
+            if (state.staff) {
+                ensureShell();
+                if (state.expanded) renderPanel(payload); else state.stale = true;
+                updateFlag();
+            }
         }
     }
 

@@ -34,9 +34,9 @@ rc=0
 # --- read the two secrets WITHOUT sourcing the file (plain KEY=value, no quotes) -------------------
 conf_get() { [ -r "$CONF" ] && awk -F= -v k="$1" '$1==k {sub(/^[^=]*=/,""); gsub(/^[ \t"\x27]+|[ \t"\x27\r]+$/,""); print; exit}' "$CONF"; }
 
-default_runner() {   # runs the official geoipupdate once; writes <edition>.mmdb into $STAGE_DIR
+default_runner() {   # secrets go via the environment (-e NAME without value), never on the command line (ps); runs the official geoipupdate once; writes <edition>.mmdb into $STAGE_DIR
   docker run --rm --pull missing \
-    -e GEOIPUPDATE_ACCOUNT_ID="$ACCOUNT_ID" -e GEOIPUPDATE_LICENSE_KEY="$LICENSE_KEY" \
+    -e GEOIPUPDATE_ACCOUNT_ID -e GEOIPUPDATE_LICENSE_KEY \
     -e GEOIPUPDATE_EDITION_IDS="$EDITIONS" -e GEOIPUPDATE_DB_DIR=/usr/share/GeoIP \
     -v "$STAGE_DIR:/usr/share/GeoIP" "$IMAGE"
 }
@@ -59,6 +59,7 @@ maxmind_step() {
   esac
   [ -z "$ACCOUNT_ID" ] || [ -z "$LICENSE_KEY" ] && { warn "only one of AccountID/LicenseKey is set in $CONF"; return 1; }
 
+  export GEOIPUPDATE_ACCOUNT_ID="$ACCOUNT_ID" GEOIPUPDATE_LICENSE_KEY="$LICENSE_KEY"
   log "geoipupdate: editions=[$EDITIONS]"
   if ! "${BTE_GEOIP_RUNNER:-default_runner}"; then warn "geoipupdate failed (bad key / limit / network?) -- working files untouched"; return 1; fi
 
@@ -66,7 +67,7 @@ maxmind_step() {
   for ed in $EDITIONS; do
     src="$STAGE_DIR/$ed.mmdb"; dst="$GEO_DIR/$ed.mmdb"; tmp="$GEO_DIR/$ed.mmdb.new"
     if [ ! -s "$src" ] || [ "$(stat -c %s "$src")" -lt "$MIN_MMDB_BYTES" ]; then warn "$ed: missing or too small in stage"; bad=$((bad+1)); continue; fi
-    if [ -f "$dst" ] && cmp -s "$src" "$dst"; then log "$ed: unchanged"; ok=$((ok+1)); continue; fi
+    if [ -f "$dst" ] && cmp -s "$src" "$dst"; then touch "$dst"; log "$ed: unchanged"; ok=$((ok+1)); continue; fi   # touch: fresh mtime keeps the in-app 30-day mirror updater dormant
     cp -f "$src" "$tmp" && chmod 644 "$tmp"
     if "${BTE_GEO_VALIDATE:-default_validate}" "$tmp" "$ed" >/dev/null 2>&1; then
       mkdir -p "$STAGE_DIR/prev"; [ -f "$dst" ] && cp -p "$dst" "$STAGE_DIR/prev/$ed.mmdb"   # one previous version for rollback
@@ -83,7 +84,7 @@ list_step() {  # name url min_lines
   if ! curl -fsSL --max-time 90 --retry 2 -A "BTE GeoIP Updater" -o "$tmp" "$url"; then warn "$name: download failed, kept previous"; rm -f "$tmp"; return 0; fi
   local n; n="$(grep -c -v -E '^\s*(#|$)' "$tmp" || true)"
   if [ "${n:-0}" -lt "$min" ]; then warn "$name: only $n entries (<$min), rejected"; rm -f "$tmp"; return 0; fi
-  if [ -f "$GEO_DIR/$name" ] && cmp -s "$tmp" "$GEO_DIR/$name"; then log "$name: unchanged ($n entries)"; rm -f "$tmp"; return 0; fi
+  if [ -f "$GEO_DIR/$name" ] && cmp -s "$tmp" "$GEO_DIR/$name"; then touch "$GEO_DIR/$name"; log "$name: unchanged ($n entries)"; rm -f "$tmp"; return 0; fi
   chmod 644 "$tmp"; mv -f "$tmp" "$GEO_DIR/$name" && log "$name: updated ($n entries)"
 }
 
