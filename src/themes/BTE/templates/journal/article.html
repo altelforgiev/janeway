@@ -12,6 +12,25 @@
 
 {% block head %}
     <link href="{% static "common/lightbox/css/lightbox.css" %}" rel="stylesheet" />
+    {% get_current_language as BTE_AC_LANG %}
+    <link href="{% static "BTE/css/article-contents.css" %}" rel="stylesheet">
+    <script>
+    window.BTE_AC_I18N = {
+    {% if BTE_AC_LANG == 'ru' %}
+      close: "{% filter escapejs %}Закрыть{% endfilter %}",
+      contents: "{% filter escapejs %}Содержание{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Сведения о статье{% endfilter %}"
+    {% elif BTE_AC_LANG == 'kk' %}
+      close: "{% filter escapejs %}Жабу{% endfilter %}",
+      contents: "{% filter escapejs %}Мазмұны{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Мақала туралы ақпарат{% endfilter %}"
+    {% else %}
+      close: "{% filter escapejs %}Close{% endfilter %}",
+      contents: "{% filter escapejs %}Contents{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Article Information{% endfilter %}"
+    {% endif %}
+    };
+    </script>
     {% include "elements/article_meta_tags.html" %}
 {% endblock %}
 
@@ -558,7 +577,9 @@
     <script src="{% static "common/lightbox/js/lightbox.js" %}"></script>
     <script src="{% static "common/js/clipboard.js" %}"></script>
     <script src="{% static "common/js/reversable-links.js" %}"></script>
+    <script src="{% static "BTE/js/ref-backlinks.js" %}"></script>
     <script src="{% static "common/js/text_readability.js" %}"></script>
     <script src="{% static 'js/article_toc.js' %}"></script>
+    <script src="{% static "BTE/js/article-contents.js" %}"></script>
     <script src="{% static 'js/article_tables.js' %}"></script>
 {% endblock js %}

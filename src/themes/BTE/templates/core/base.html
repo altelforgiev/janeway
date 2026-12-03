@@ -17,7 +17,10 @@
     <title>{% block title %}{{ request.journal.name }}{% endblock title %}</title>
     {% block head %}{% endblock head %}
     <link rel="sitemap" type="application/xml" title="Sitemap" href="{% url 'website_sitemap' %}">
-    <link href="{% static "OLH/css/app.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/app.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/ref-backlinks.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/dark-theme-fixes.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/nav-overlay.css" %}" rel="stylesheet">
     <link href="{% static "common/css/index.css" %}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
     {# Google Material Symbols #}
@@ -1325,6 +1328,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+<script src="{% static "BTE/js/nav-overlay.js" %}"></script>
 {% block js %}{% endblock %}
 {% if request.journal and journal_settings.general.display_cookie_notice %}
     {% include "elements/cookie_notice.html" %}

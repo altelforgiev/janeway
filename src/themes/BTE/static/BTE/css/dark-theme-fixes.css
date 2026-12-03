@@ -1,0 +1,114 @@
+/* BTE dark theme: contrast fixes (JAN-11, 2026-12-02).
+   Everything is scoped to body.dark-theme, so the light theme is unchanged.
+   Only colors, backgrounds and borders are set here: no font family, size or
+   text styling is touched (article body typography stays as is).
+   Target: WCAG AA (>= 4.5:1 for text).
+
+   Root causes:
+   - core common.css gives .table-caption / .fig-caption a fixed light-grey
+     background (#f0f0f0) and Foundation gives .callout.* pastel backgrounds,
+     while the dark theme forces light text (#f5f5f5) on p/dt/dd/li.
+   - OLH app.css colours "#content .side-info h2" with --primary-dark-color
+     (#062657), which is not overridden for the dark theme.
+   - OLH app.css .dyslexia-friendly sets a beige background on every element
+     it is toggled on, while the dark theme forces light text on p/li/td. */
+
+/* 1. Funding block and other Foundation callouts inside the article */
+body.dark-theme .callout {
+  background-color: #1f2a35;
+  border-color: #3a4a5a;
+  color: #f5f5f5;
+}
+body.dark-theme .callout.primary   { background-color: #1b2a3a; border-color: #34506b; }
+body.dark-theme .callout.secondary { background-color: #2a2a2a; border-color: #444444; }
+body.dark-theme .callout.success   { background-color: #1a2e22; border-color: #2f5a41; }
+body.dark-theme .callout.warning   { background-color: #38301a; border-color: #6b5a22; }
+body.dark-theme .callout.alert     { background-color: #3a1f1c; border-color: #7a3b34; }
+body.dark-theme .callout h1,
+body.dark-theme .callout h2,
+body.dark-theme .callout h3,
+body.dark-theme .callout h4,
+body.dark-theme .callout h5,
+body.dark-theme .callout h6,
+body.dark-theme .callout dt,
+body.dark-theme .callout dd,
+body.dark-theme .callout p,
+body.dark-theme .callout li,
+body.dark-theme .callout span {
+  color: #f5f5f5;
+}
+body.dark-theme .callout dt.key {
+  color: #cfe3f5;
+}
+body.dark-theme .callout a {
+  color: #7cc0f5;
+}
+
+/* 2. Table and figure captions (JATS -> HTML output uses a light grey box) */
+body.dark-theme .table-caption,
+body.dark-theme .fig-caption {
+  background: #262626;
+  border: 1px solid #3a3a3a;
+  color: #f5f5f5;
+}
+body.dark-theme .table-caption p,
+body.dark-theme .table-caption span,
+body.dark-theme .fig-caption p,
+body.dark-theme .fig-caption span {
+  color: #f5f5f5;
+}
+body.dark-theme .table-caption a,
+body.dark-theme .fig-caption a {
+  color: #7cc0f5;
+}
+
+/* 3. Dyslexia mode: dark warm tint instead of the beige block, light-cream text.
+   The class is toggled on every element of #article, so the same background
+   is used for all of them (no patchwork) and tables stay transparent. */
+body.dark-theme .dyslexia-friendly {
+  background-color: #23211a;
+  color: #efe9d0;
+}
+body.dark-theme .dyslexia-friendly h1,
+body.dark-theme .dyslexia-friendly h2,
+body.dark-theme .dyslexia-friendly h3,
+body.dark-theme .dyslexia-friendly h4,
+body.dark-theme .dyslexia-friendly h5,
+body.dark-theme .dyslexia-friendly h6 {
+  color: #f7f2da;
+}
+body.dark-theme .dyslexia-friendly p,
+body.dark-theme .dyslexia-friendly li,
+body.dark-theme .dyslexia-friendly dd,
+body.dark-theme .dyslexia-friendly dt,
+body.dark-theme .dyslexia-friendly td,
+body.dark-theme .dyslexia-friendly th,
+body.dark-theme .dyslexia-friendly caption {
+  color: #efe9d0;
+}
+body.dark-theme .dyslexia-friendly i,
+body.dark-theme .dyslexia-friendly em {
+  background-color: #3a3720;
+  color: #f7f2da;
+}
+body.dark-theme .dyslexia-friendly .summary .top,
+body.dark-theme .dyslexia-friendly .summary .bottom {
+  background-color: #23211a;
+}
+body.dark-theme .dyslexia-friendly.table-caption,
+body.dark-theme .dyslexia-friendly.fig-caption {
+  background: #2d2a1f;
+}
+body.dark-theme .dyslexia-friendly.callout {
+  background-color: #2a2820;
+}
+
+/* 4. Right-hand article sidebar headings (Share, Files, Issue, Identifiers,
+   Publication details, Table of Contents, File Checksums (MD5)) */
+body.dark-theme #content .side-info h2,
+body.dark-theme #content .side-info h3 {
+  color: #ffffff;
+}
+body.dark-theme #content .side-info .section {
+  border-bottom-color: #333333;
+}
