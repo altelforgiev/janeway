@@ -112,3 +112,106 @@ body.dark-theme #content .side-info h3 {
 body.dark-theme #content .side-info .section {
   border-bottom-color: #333333;
 }
+
+/* 5. Registration page (admin/core/accounts/register.html in the BTE theme).
+   The page template sets light surfaces (.register-card #fff, labels #555,
+   password-rules #666, callout #f9f9f9) in a style block; those selectors
+   are as specific as body.dark-theme .callout, so these rules go one
+   class deeper and only change colours. */
+body.dark-theme .register-card {
+  background: #18212c;
+  border-color: #34445a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+body.dark-theme .register-card h3 {
+  color: #f5f5f5;
+}
+body.dark-theme .register-card label,
+body.dark-theme .register-card p,
+body.dark-theme .register-card li,
+body.dark-theme .register-card .captcha-question {
+  color: #e8edf3;
+}
+body.dark-theme .register-card .password-rules,
+body.dark-theme .register-card .help-text {
+  color: #b8c2ce !important;
+}
+body.dark-theme .register-card .callout {
+  background: #1b2a3a;
+  color: #e8edf3;
+  border-left-color: #c8102e;
+}
+body.dark-theme .register-card .callout h5,
+body.dark-theme .register-card .callout p,
+body.dark-theme .register-card .callout li,
+body.dark-theme .register-card .register-page-notice,
+body.dark-theme .register-card .register-page-notice p {
+  color: #e8edf3;
+}
+body.dark-theme .register-card .callout a,
+body.dark-theme .register-card .register-page-notice a,
+body.dark-theme .register-card a {
+  color: #8cc0ff;
+}
+body.dark-theme .register-card a:hover,
+body.dark-theme .register-card a:focus {
+  color: #cfe3ff;
+}
+body.dark-theme .register-card input[type="text"],
+body.dark-theme .register-card input[type="email"],
+body.dark-theme .register-card input[type="password"],
+body.dark-theme .register-card input[type="number"],
+body.dark-theme .register-card select,
+body.dark-theme .register-card textarea {
+  background-color: #0f1720;
+  color: #e8edf3;
+  border-color: #8795a8;
+}
+body.dark-theme .register-card input::placeholder,
+body.dark-theme .register-card textarea::placeholder {
+  color: #9aa7b8;
+}
+body.dark-theme .register-card input:focus,
+body.dark-theme .register-card select:focus,
+body.dark-theme .register-card textarea:focus {
+  border-color: #8cc0ff;
+}
+body.dark-theme .register-card .red,
+body.dark-theme .register-card abbr.req,
+body.dark-theme .register-card small.error,
+body.dark-theme .register-card .error {
+  color: #ff8a9a;
+}
+body.dark-theme .register-card .alert-box,
+body.dark-theme .register-card .callout.alert {
+  background-color: #3a1f1c;
+  color: #ffd6dc;
+  border-color: #7a3b34;
+}
+body.dark-theme .register-card input[type="checkbox"],
+body.dark-theme .register-card input[type="radio"] {
+  accent-color: #8cc0ff;
+}
+body.dark-theme .register-card .orcid-button {
+  background-color: #a6ce39;
+  color: #1b2430;
+  border-color: #6b8f14;
+}
+body.dark-theme .register-card .orcid-button:hover {
+  background-color: #8fb82e;
+  color: #10161e;
+}
+body.dark-theme .reveal {
+  background: #18212c;
+  color: #e8edf3;
+  border-color: #34445a;
+}
+body.dark-theme .reveal h1,
+body.dark-theme .reveal h2,
+body.dark-theme .reveal p,
+body.dark-theme .reveal .lead {
+  color: #e8edf3;
+}
+body.dark-theme .reveal .close-button {
+  color: #e8edf3;
+}
