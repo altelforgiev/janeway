@@ -96,6 +96,7 @@
       });
       Array.prototype.forEach.call(document.querySelectorAll('.side-info .section'), function (sec) {
         if (sec.id === 'toc-section') { return; }
+        if (sec.hidden || sec.hasAttribute('hidden')) { return; }
         var h = sec.querySelector('h2, h3');
         if (!h) { return; }
         var c = sec.cloneNode(true);
