@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily BTE GeoIP update (GeoLite2 is published Tue/Fri; geoipupdate downloads only on change)
+
+[Timer]
+OnCalendar=*-*-* 03:20:00
+RandomizedDelaySec=1800
+Persistent=true
+
+[Install]
+WantedBy=timers.target

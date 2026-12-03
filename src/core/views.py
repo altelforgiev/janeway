@@ -3727,7 +3727,16 @@ def _aggregate_all_time(stats_file):
 
 
 def map_analytics_api(request):
-    """API для карты D3.js: страны и города за период ?period=7d|30d|365d|all (по умолчанию all)"""
+    """Устарел (JAN-20): данные карты теперь отдаёт плагин bte_geo (/plugins/bte-geo/api/)
+    с правами и порогом малых чисел. Старый публичный ответ содержал города, поэтому отключён."""
+    return JsonResponse(
+        {"error": "moved", "detail": "Use /plugins/bte-geo/api/"},
+        status=410,
+    )
+
+
+def _map_analytics_api_legacy(request):
+    """Прежняя реализация (не подключена к URL): период ?period=7d|30d|365d|all"""
     period = request.GET.get('period', 'all')
     if period not in MAP_PERIODS:
         period = 'all'

@@ -81,6 +81,8 @@ src/core/settings.py
 mydatabase
 node_modules/
 src/plugins/*
+!src/plugins/.gitkeep
+!src/plugins/bte_geo/
 src/media/profile_images/*
 
 # PyCharm
