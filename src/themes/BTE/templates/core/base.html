@@ -112,6 +112,15 @@
             -webkit-mask-image: -webkit-linear-gradient(top, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
         }
+        {# fullScreen is off: keep the canvas inside #particles-js (the header), not position:fixed over the page #}
+        #particles-js canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+        }
 
         {# Выносим контент шапки поверх частиц #}
         .main-header .main {
@@ -166,6 +175,10 @@
             padding: 0.7rem 1rem;
             font-weight: bold;
             font-size: 1.2rem;
+            color: var(--bte-blue) !important; {# Фирменный синий #003d71 в светлой теме #}
+        }
+        {# If the title is ever wrapped in a home link, hover uses the red accent like the rest of the header #}
+        .top-bar a:hover .menu-text {
             color: var(--bte-red) !important;
         }
 
@@ -724,6 +737,22 @@
             background-color: #1e1e1e !important;
             border-color: #333 !important;
         }
+        {# Mobile search panel: drop the inline #fff so the dark theme can override it #}
+        #search-menu {
+            background-color: #ffffff;
+        }
+        body.dark-theme #search-menu {
+            background-color: #1e1e1e;
+        }
+        body.dark-theme #search-menu .input-group-label,
+        body.dark-theme #search-menu .input-group-field {
+            background-color: #2a2a2a !important;
+            color: #f5f5f5 !important;
+            border-color: #444 !important;
+        }
+        body.dark-theme #search-menu .input-group-field::placeholder {
+            color: #b0b0b0 !important;
+        }
         body.dark-theme .language-menu button {
             color: #f5f5f5;
         }
@@ -1043,7 +1072,7 @@
 
             {% if request.journal %}
             {# Mobile Search Menu #}
-            <div id="search-menu" class="show-for-small-only" style="display: none; padding: 1rem; background: #fff;">
+            <div id="search-menu" class="show-for-small-only" style="display: none; padding: 1rem;">
                 <ul class="menu global-search">
                     <li>
                         <form method="POST" action="{% url 'search' %}">
@@ -1171,8 +1200,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 {% endif %}
 
-{# Скрипт tsParticles (современная альтернатива particles.js) #}
-<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+{# Облегчённый бандл @tsparticles/slim v3.9.1 (закреплён, с SRI; ~42 КБ gzip вместо 170 КБ) #}
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"
+        integrity="sha384-5kcDJ+ffJMa++kaV4PRkP1XvsEfY8/TRo+szgO3MHfkufilpbHEAT0t2V2nPK14E"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
 
 <script>
     $(document).ready(function() {
@@ -1183,93 +1215,143 @@
         const themeIcons = document.querySelectorAll('.theme-icon');
         const body = document.body;
 
-        {# Configuration for light theme particles #}
-        const lightParticlesConfig = {
-          "particles": {
-            "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
-            "color": { "value": "#003d71" }, {# Фирменный синий #}
-            "shape": { "type": "circle" },
-            "opacity": { "value": 0.4, "random": false },
-            "size": { "value": 3, "random": true },
-            "line_linked": {
-              "enable": true,
-              "distance": 150,
-              "color": "#c8102e", {# Фирменный красный #}
-              "opacity": 0.3,
-              "width": 1
-            },
-            "move": {
-              "enable": true,
-              "speed": 0.8, {# Уменьшенная скорость #}
-              "direction": "none",
-              "random": false,
-              "straight": false,
-              "out_mode": "out",
-              "bounce": false
-            }
-          },
-          "interactivity": {
-            "detect_on": "window", {# Определение событий мыши по всему окну шапки #}
-            "events": {
-              "onhover": { "enable": true, "mode": "grab" }, {# Реакция на наведение #}
-              "onclick": { "enable": true, "mode": "push" }, {# Реакция на клик #}
-              "resize": true
-            },
-            "modes": {
-              "grab": { "distance": 140, "line_linked": { "opacity": 0.8 } },
-              "push": { "particles_nb": 3 }
-            }
-          },
-          "retina_detect": true
-        };
-
-        {# Configuration for dark theme particles #}
-        const darkParticlesConfig = {
-          "particles": {
-            "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
-            "color": { "value": "#ffffff" }, {# Белые частицы #}
-            "shape": { "type": "circle" },
-            "opacity": { "value": 0.5, "random": false },
-            "size": { "value": 3, "random": true },
-            "line_linked": {
-              "enable": true,
-              "distance": 150,
-              "color": "#c8102e", {# Фирменный красный (оставлен без изменений) #}
-              "opacity": 0.4,
-              "width": 1
-            },
-            "move": {
-              "enable": true,
-              "speed": 0.8, {# Уменьшенная скорость #}
-              "direction": "none",
-              "random": false,
-              "straight": false,
-              "out_mode": "out",
-              "bounce": false
-            }
-          },
-          "interactivity": {
-            "detect_on": "window", {# Определение событий мыши по всему окну шапки #}
-            "events": {
-              "onhover": { "enable": true, "mode": "grab" }, {# Реакция на наведение #}
-              "onclick": { "enable": true, "mode": "push" }, {# Реакция на клик #}
-              "resize": true
-            },
-            "modes": {
-              "grab": { "distance": 140, "line_linked": { "opacity": 0.8 } },
-              "push": { "particles_nb": 3 }
-            }
-          },
-          "retina_detect": true
-        };
-
-        async function initParticles() {
-            if (typeof tsParticles !== 'undefined') {
-                const config = document.body.classList.contains('dark-theme') ? darkParticlesConfig : lightParticlesConfig;
-                {# tsParticles.load автоматически заменяет/уничтожает старый инстанс с таким же ID #}
-                await tsParticles.load('particles-js', config);
+        function prefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
             }
         }
+
+        {# Единая конфигурация под светлую и тёмную темы для @tsparticles/slim v3 #}
+        const createParticlesConfig = (isDark, reduced) => ({
+            fpsLimit: 60,
+            pauseOnBlur: true,
+            pauseOnOutsideViewport: true,
+            detectRetina: true,
+            fullScreen: { enable: false },
+            particles: {
+                number: {
+                    value: 40,
+                    density: {
+                        enable: true,
+                        width: 800,
+                        height: 800
+                    },
+                    limit: {
+                        mode: "delete",
+                        value: 80
+                    }
+                },
+                color: {
+                    value: isDark ? "#ffffff" : "#003d71"
+                },
+                shape: {
+                    type: "circle"
+                },
+                opacity: {
+                    value: isDark ? 0.5 : 0.4
+                },
+                size: {
+                    value: { min: 1.5, max: 3 }
+                },
+                links: {
+                    enable: true,
+                    distance: 150,
+                    color: "#c8102e",
+                    opacity: isDark ? 0.4 : 0.3,
+                    width: 1
+                },
+                move: {
+                    enable: !reduced,
+                    speed: 0.8,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    outModes: {
+                        default: "out"
+                    }
+                }
+            },
+            interactivity: {
+                detectsOn: "canvas",
+                events: {
+                    onHover: {
+                        enable: !reduced,
+                        mode: "grab"
+                    },
+                    onClick: {
+                        enable: !reduced,
+                        mode: "push"
+                    },
+                    resize: {
+                        enable: true
+                    }
+                },
+                modes: {
+                    grab: {
+                        distance: 140,
+                        links: {
+                            opacity: 0.8
+                        }
+                    },
+                    push: {
+                        quantity: 3
+                    }
+                }
+            }
+        });
+
+        async function destroyExistingParticles() {
+            if (typeof tsParticles === 'undefined') {
+                return;
+            }
+            const items = (typeof tsParticles.dom === 'function') ? tsParticles.dom() : [];
+            const list = [];
+            for (let i = 0; i < (items.length || 0); i++) {
+                list.push(items[i]);
+            }
+            for (const c of list) {
+                try {
+                    if (c && typeof c.destroy === 'function') {
+                        c.destroy();
+                    }
+                } catch (e) {}
+            }
+            const host = document.getElementById('particles-js');
+            if (host) {
+                host.querySelectorAll('canvas').forEach(function(el) { el.remove(); });
+            }
+        }
+
+        async function initParticles() {
+            if (typeof tsParticles === 'undefined') {
+                return;
+            }
+            {# The slim UMD bundle exports loadSlim(); plugins must be registered once on the engine #}
+            if (typeof loadSlim === 'function' && !window.__bteSlimLoaded) {
+                await loadSlim(tsParticles);
+                window.__bteSlimLoaded = true;
+            }
+            await destroyExistingParticles();
+            const isDark = document.body.classList.contains('dark-theme');
+            const reduced = prefersReducedMotion();
+            await tsParticles.load({
+                id: 'particles-js',
+                options: createParticlesConfig(isDark, reduced)
+            });
+            {# Density scales number.limit; pin a hard cap of 80 so click-push cannot grow without bound. #}
+            enforceParticleCap(80);
+        }
+
+        function enforceParticleCap(cap) {
+            const c = (typeof tsParticles !== 'undefined' && typeof tsParticles.domItem === 'function')
+                ? tsParticles.domItem(0) : null;
+            if (c && c.particles) {
+                c.particles._limit = cap;
+            }
+        }
+        window.addEventListener('resize', function() { enforceParticleCap(80); });
 
         if (localStorage.getItem('theme') === 'dark-theme') {
             themeIcons.forEach(icon => icon.textContent = 'light_mode');
@@ -1288,12 +1370,12 @@
                     themeIcons.forEach(icon => icon.textContent = 'dark_mode');
                 }
 
-                {# Re-initialize particles with the new theme colors #}
+                {# Re-initialize particles with the new theme colors (destroy + load, no second canvas) #}
                 initParticles();
             });
         });
 
-        {# Initialize Particles.js on page load #}
+        {# Initialize particles on page load #}
         initParticles();
     });
 </script>
