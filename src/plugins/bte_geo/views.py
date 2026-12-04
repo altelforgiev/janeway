@@ -85,7 +85,11 @@ def api(request):
         else:
             data = aggregate.visits(f, extended, journal)
         cache.set(key, data, STAFF_TTL if extended else PUBLIC_TTL)
+    if not extended and isinstance(data, dict) and "staff" in data:
+        # JAN-22: публичный ответ без служебного поля staff
+        data = {k: v for k, v in data.items() if k != "staff"}
     resp = JsonResponse(data)
+    resp["X-Robots-Tag"] = "noindex"
     resp["Vary"] = "Cookie"
     resp["Cache-Control"] = "private, no-store" if extended else "public, max-age=60"
     return resp

@@ -122,3 +122,13 @@ ALLOWED_HOSTS = [
 ]
 
 DEFAULT_HOST = os.environ.get("JANEWAY_DEFAULT_HOST", "https://btejournal.kz")
+
+# --- JAN-22: DRF JSON-only for anonymous users (browsable API only for staff) ---
+REST_FRAMEWORK = dict(globals().get("REST_FRAMEWORK", {}))
+REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = (
+    "rest_framework.renderers.JSONRenderer",
+    "api.renderers.StaffBrowsableAPIRenderer",
+)
+REST_FRAMEWORK["DEFAULT_CONTENT_NEGOTIATION_CLASS"] = (
+    "api.renderers.StaffOnlyBrowsableNegotiation"
+)

@@ -3760,8 +3760,67 @@ def _map_analytics_api_legacy(request):
     return response
 
 
+# JAN-22: /api/record-view/ принимает только запросы со страниц сайта (Referer/Origin)
+# и пишет не больше одной записи на IP + страницу за RECORD_VIEW_DEDUP_SECONDS.
+RECORD_VIEW_SITE_HOSTS = ("btejournal.kz", "www.btejournal.kz")
+RECORD_VIEW_DEDUP_SECONDS = 600
+
+
+def _record_view_allowed_hosts(request):
+    hosts = set(RECORD_VIEW_SITE_HOSTS)
+    hosts.update(h.lower() for h in getattr(settings, "ALLOWED_HOSTS", []) if h and h != "*")
+    try:
+        hosts.add(request.get_host().split(":")[0].lower())
+    except Exception:
+        pass
+    hosts.discard("")
+    return hosts
+
+
+def _record_view_source_ok(request):
+    """True, если Referer или Origin указывает на сам сайт."""
+    from urllib.parse import urlsplit
+
+    allowed = _record_view_allowed_hosts(request)
+    for header in ("HTTP_REFERER", "HTTP_ORIGIN"):
+        value = (request.META.get(header) or "").strip()
+        if not value or value.lower() == "null":
+            continue
+        try:
+            host = (urlsplit(value).hostname or "").lower()
+        except ValueError:
+            continue
+        if host and host in allowed:
+            return True
+    return False
+
+
+def _record_view_page_key(request):
+    """Путь страницы, с которой пришёл запрос (из Referer), без query/fragment."""
+    from urllib.parse import urlsplit
+
+    ref = (request.META.get("HTTP_REFERER") or "").strip()
+    try:
+        return (urlsplit(ref).path or "/").rstrip("/") or "/"
+    except ValueError:
+        return "/"
+
+
+def _record_view_is_duplicate(ip, page):
+    import hashlib
+
+    key = "bte_record_view:" + hashlib.sha1(("%s|%s" % (ip, page)).encode("utf-8")).hexdigest()
+    # cache.add атомарен: True только если ключа ещё не было
+    return not cache.add(key, 1, RECORD_VIEW_DEDUP_SECONDS)
+
+
 def record_geo_view(request):
     """API для скрытой фиксации реального просмотра, автообновления баз и записи в map_stats_archive.jsonl"""
+    if request.method != "GET":
+        return JsonResponse({"status": "ignored"}, status=405)
+    if not _record_view_source_ok(request):
+        return JsonResponse({"status": "ignored"})
+
     metrics_dir = os.path.join(settings.BASE_DIR, 'metrics')
     os.makedirs(metrics_dir, exist_ok=True)
 
@@ -3770,6 +3829,9 @@ def record_geo_view(request):
     archive_file = os.path.join(metrics_dir, 'map_stats_archive.jsonl')
 
     ip = get_ip_address(request) or ''
+    if _record_view_is_duplicate(ip, _record_view_page_key(request)):
+        return JsonResponse({"status": "duplicate"})
+
     is_local = (
         not ip
         or ip.startswith('127.')
