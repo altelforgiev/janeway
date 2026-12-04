@@ -3587,6 +3587,61 @@ def check_anonymous_ip(ip, asn_org, geoip_dir):
     }
 
 
+# Files under src/metrics/map_stats*.json* hold visitor IPs; keep them 0640.
+MAP_STATS_FILE_MODE = 0o640
+
+
+def _chmod_map_stats_file(path):
+    """Set mode 0640 without changing the owner."""
+    os.chmod(path, MAP_STATS_FILE_MODE)
+
+
+def _atomic_write_map_stats(path, text):
+    """Replace path via a temp file so the result is always mode 0640.
+
+    Owner of an existing target is copied onto the temp file before the rename.
+    chmod is applied both before and after the replace: os.open is umask-sensitive,
+    and a cross-filesystem shutil.move may not keep the temp file's mode.
+    """
+    temp_file = path + ".tmp"
+    fd = os.open(temp_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, MAP_STATS_FILE_MODE)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        _chmod_map_stats_file(temp_file)
+        if os.path.exists(path):
+            st = os.stat(path)
+            try:
+                os.chown(temp_file, st.st_uid, st.st_gid)
+            except (AttributeError, OSError):
+                pass
+        shutil.move(temp_file, path)
+        _chmod_map_stats_file(path)
+    except Exception:
+        try:
+            os.unlink(temp_file)
+        except OSError:
+            pass
+        raise
+
+
+def _append_map_stats(path, text):
+    """Append to a map_stats file, creating it with mode 0640 if needed."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    fd = os.open(path, flags, MAP_STATS_FILE_MODE)
+    try:
+        _chmod_map_stats_file(path)
+    except Exception:
+        os.close(fd)
+        raise
+    with os.fdopen(fd, 'a', encoding='utf-8') as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+
+
 def _migrate_legacy_archive_if_needed(legacy_json_path, jsonl_path):
     """Однократно переносит старые записи из map_stats_archive.json в новый map_stats_archive.jsonl"""
     if os.path.exists(legacy_json_path) and not os.path.exists(jsonl_path):
@@ -3594,9 +3649,8 @@ def _migrate_legacy_archive_if_needed(legacy_json_path, jsonl_path):
             with open(legacy_json_path, 'r', encoding='utf-8') as f:
                 old_records = json.load(f)
             if isinstance(old_records, list) and old_records:
-                with open(jsonl_path, 'a', encoding='utf-8') as out:
-                    for entry in old_records:
-                        out.write(json.dumps(entry, ensure_ascii=False) + '\n')
+                lines = ''.join(json.dumps(entry, ensure_ascii=False) + '\n' for entry in old_records)
+                _append_map_stats(jsonl_path, lines)
         except Exception:
             pass
 
@@ -3947,10 +4001,7 @@ def record_geo_view(request):
                     stats_changed = True
 
         if stats_changed:
-            temp_file = stats_file + ".tmp"
-            with open(temp_file, 'w', encoding='utf-8') as f:
-                json.dump(stats, f, ensure_ascii=False)
-            shutil.move(temp_file, stats_file)
+            _atomic_write_map_stats(stats_file, json.dumps(stats, ensure_ascii=False))
 
         # Новый уникальный читатель -> сбрасываем кэш API карты (все периоды)
         if stats_changed:
@@ -3975,8 +4026,7 @@ def record_geo_view(request):
             "user_agent": user_agent,
         }
 
-        with open(archive_file, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(archive_entry, ensure_ascii=False) + '\n')
+        _append_map_stats(archive_file, json.dumps(archive_entry, ensure_ascii=False) + '\n')
 
     except Exception as e:
         logger.warning(f"[GEOIP] Ошибка при обработке IP {ip}: {e}")
