@@ -5,7 +5,7 @@
     <div class="footer-flex-container">
         <div class="footer-info-left">
             <ul class="inline-list">
-            {% if request.journal.issn %}<li>ISSN: {{ request.journal.issn }}</li>{% endif %}
+            {% if request.journal.issn %}<li>Online ISSN: {{ request.journal.issn }}</li>{% endif %}
             {% if request.journal.print_issn %} <li>Print ISSN: {{ request.journal.print_issn }}</li>{% endif %}
             {% if journal_settings.general.publisher_name %}
                 <li>{% trans 'Published by' %}
