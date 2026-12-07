@@ -327,14 +327,6 @@
             line-height: 1.2 !important;
         }
 
-        @media screen and (max-width: 640px) {
-            #issue_top .olh-banner-heading h1,
-            #issue_top .olh-banner-heading h2,
-            #issue_top h2.em {
-                font-size: var(--step-3) !important;
-            }
-        }
-
         #issue_top .cover-credit-link {
             position: absolute;
             bottom: 1rem;
@@ -353,6 +345,42 @@
         #issue_top .cover-credit-link .material-symbols-outlined {
             font-size: 1.5rem;
             vertical-align: middle;
+        }
+
+        {# Mobile only (Foundation small, same 640px cutoff already used here).
+           Shrink the issue-cover caption and dark band; desktop/tablet unchanged. #}
+        @media screen and (max-width: 640px) {
+            #issue_top .olh-banner-heading {
+                padding: 0.5rem 0.75rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            #issue_top .olh-banner-heading h1,
+            #issue_top .olh-banner-heading h2 {
+                font-size: 1.125rem !important;
+                line-height: 1.2 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            #issue_top h2.em {
+                font-size: var(--step-3) !important;
+            }
+            #issue_top .cover-credit-link {
+                position: static;
+                bottom: auto;
+                right: auto;
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                line-height: 1;
+            }
+            #issue_top .cover-credit-link .material-symbols-outlined {
+                font-size: 1.125rem;
+            }
         }
 
         {# ОБНОВЛЕННЫЙ СТИЛЬ БЛОКОВ И САЙДБАРА #}
