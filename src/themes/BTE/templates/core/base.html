@@ -1037,7 +1037,43 @@
           }
         }
 
-    </style>
+    
+        /* JAN-26: paint the root background before <body> so a dark system/saved
+           theme does not flash light. The class on <body> still owns component styles. */
+        html[data-theme-resolved="dark"] {
+            background-color: #121212;
+            color-scheme: dark;
+        }
+        html[data-theme-resolved="light"] {
+            color-scheme: light;
+        }
+
+        /* JAN-26: one cycling theme button. Icon shows the current mode. */
+        .theme-toggle-btn .theme-icon {
+            display: none;
+        }
+        html[data-theme-mode="light-theme"] .theme-toggle-btn .theme-icon-light,
+        html[data-theme-mode="dark-theme"] .theme-toggle-btn .theme-icon-dark,
+        html[data-theme-mode="system"] .theme-toggle-btn .theme-icon-system,
+        html:not([data-theme-mode]) .theme-toggle-btn .theme-icon-system {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle-btn .theme-icon-system {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+        .title-bar.toggle .theme-icon-system {
+            width: 1.25rem !important;
+            height: 1.25rem !important;
+        }
+        .theme-toggle-btn:focus-visible {
+            outline: 2px solid var(--bte-red);
+            outline-offset: 2px;
+        }
+
+</style>
     {% block css %}{% endblock %}
 
     {# D3.js is loaded only by journal/index.html when the readers map is enabled #}
@@ -1045,11 +1081,28 @@
     {% hook 'base_head_css' %}
     {% include "common/elements/favicons.html" %}
     {% include "common/elements/analytics.html" %}
+
+    {# JAN-26: resolve light / dark / system before first paint. #}
+    <script>
+    (function () {
+        var KEY = 'theme';
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var mode = (saved === 'light-theme' || saved === 'dark-theme' || saved === 'system') ? saved : 'system';
+        var systemDark = false;
+        try { systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        var dark = mode === 'dark-theme' || (mode === 'system' && systemDark);
+        var root = document.documentElement;
+        root.setAttribute('data-theme-mode', mode);
+        root.setAttribute('data-theme-resolved', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+    </script>
 </head>
 <body>
-{# Immediately apply theme class to body to prevent flashing #}
+{# Apply the resolved theme (saved light/dark, or system) to <body> before content. #}
 <script>
-    if (localStorage.getItem('theme') === 'dark-theme') {
+    if (document.documentElement.getAttribute('data-theme-resolved') === 'dark') {
         document.body.classList.add('dark-theme');
     }
 </script>
@@ -1091,8 +1144,10 @@
                         </button>
                     </div>
                     <div class="hide-for-medium">
-                        <button type="button" class="btn btn-link theme-toggle-btn" aria-label="Toggle Theme">
-                            <span class="material-symbols-outlined theme-icon">dark_mode</span>
+                        <button type="button" class="btn btn-link theme-toggle-btn" aria-label="Theme: system. Switch to light." title="Theme: system. Switch to light.">
+                            <span class="material-symbols-outlined theme-icon theme-icon-light" aria-hidden="true">light_mode</span>
+                            <span class="material-symbols-outlined theme-icon theme-icon-dark" aria-hidden="true">dark_mode</span>
+                            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="currentColor"/></svg>
                         </button>
                     </div>
                 </div>
@@ -1170,8 +1225,10 @@
 
                     {# Theme Toggle #}
                     <li>
-                        <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme">
-                            <span class="material-symbols-outlined theme-icon">dark_mode</span>
+                        <button type="button" class="theme-toggle-btn" aria-label="Theme: system. Switch to light." title="Theme: system. Switch to light.">
+                            <span class="material-symbols-outlined theme-icon theme-icon-light" aria-hidden="true">light_mode</span>
+                            <span class="material-symbols-outlined theme-icon theme-icon-dark" aria-hidden="true">dark_mode</span>
+                            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="currentColor"/></svg>
                         </button>
                     </li>
                 </ul>
@@ -1381,26 +1438,97 @@
         }
         window.addEventListener('resize', function() { enforceParticleCap(80); });
 
-        if (localStorage.getItem('theme') === 'dark-theme') {
-            themeIcons.forEach(icon => icon.textContent = 'light_mode');
+        // JAN-26: cycle Light -> Dark -> System -> Light. Icon shows the current mode.
+        // Missing localStorage key means System (new visitors). Saved light-theme / dark-theme keep the explicit choice.
+        const THEME_KEY = 'theme';
+        const THEME_ORDER = ['light-theme', 'dark-theme', 'system'];
+        const THEME_LABELS = {
+            'light-theme': 'Theme: light. Switch to dark.',
+            'dark-theme': 'Theme: dark. Switch to system.',
+            'system': 'Theme: system. Switch to light.'
+        };
+        let systemMq = null;
+        try { systemMq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
+        let particlesChain = Promise.resolve();
+        let appliedDark = body.classList.contains('dark-theme');
+
+        function readThemeMode() {
+            var saved = null;
+            try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+            if (saved === 'light-theme' || saved === 'dark-theme' || saved === 'system') {
+                return saved;
+            }
+            return 'system';
         }
 
-        themeToggleBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                body.classList.toggle('dark-theme');
-                const isDark = body.classList.contains('dark-theme');
+        function systemPrefersDark() {
+            return !!(systemMq && systemMq.matches);
+        }
 
-                if (isDark) {
-                    localStorage.setItem('theme', 'dark-theme');
-                    themeIcons.forEach(icon => icon.textContent = 'light_mode');
-                } else {
-                    localStorage.setItem('theme', 'light-theme');
-                    themeIcons.forEach(icon => icon.textContent = 'dark_mode');
-                }
+        function resolvedIsDark(mode) {
+            if (mode === 'dark-theme') return true;
+            if (mode === 'light-theme') return false;
+            return systemPrefersDark();
+        }
 
-                {# Re-initialize particles with the new theme colors (destroy + load, no second canvas) #}
-                initParticles();
+        function updateThemeControls(mode) {
+            var label = THEME_LABELS[mode] || THEME_LABELS['system'];
+            themeToggleBtns.forEach(function (btn) {
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
             });
+        }
+
+        function applyThemeMode(mode, opts) {
+            opts = opts || {};
+            var dark = resolvedIsDark(mode);
+            var root = document.documentElement;
+            root.setAttribute('data-theme-mode', mode);
+            root.setAttribute('data-theme-resolved', dark ? 'dark' : 'light');
+            root.style.colorScheme = dark ? 'dark' : 'light';
+            body.classList.toggle('dark-theme', dark);
+            updateThemeControls(mode);
+            if (opts.persist) {
+                try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+            }
+            if (dark !== appliedDark) {
+                appliedDark = dark;
+                particlesChain = particlesChain.then(function () { return initParticles(); }).catch(function () {});
+            }
+        }
+
+        function cycleThemeMode() {
+            var mode = readThemeMode();
+            var idx = THEME_ORDER.indexOf(mode);
+            var next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+            applyThemeMode(next, { persist: true });
+        }
+
+        applyThemeMode(readThemeMode(), { persist: false });
+
+        themeToggleBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                cycleThemeMode();
+            });
+        });
+
+        if (systemMq) {
+            var onSystemChange = function () {
+                if (readThemeMode() === 'system') {
+                    applyThemeMode('system', { persist: false });
+                }
+            };
+            if (typeof systemMq.addEventListener === 'function') {
+                systemMq.addEventListener('change', onSystemChange);
+            } else if (typeof systemMq.addListener === 'function') {
+                systemMq.addListener(onSystemChange);
+            }
+        }
+
+        window.addEventListener('storage', function (e) {
+            if (e.key === THEME_KEY) {
+                applyThemeMode(readThemeMode(), { persist: false });
+            }
         });
 
         {# Initialize particles on page load #}

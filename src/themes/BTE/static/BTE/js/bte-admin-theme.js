@@ -1,5 +1,6 @@
 /* BTE back-office: follow the public site's dark-theme choice (JAN-14).
- * Same localStorage key as the public BTE theme: 'theme' = 'dark-theme' | 'light-theme'.
+ * Same localStorage key as the public BTE theme: 'theme' = 'dark-theme' | 'light-theme' | 'system'.
+ * Missing key or 'system' follows prefers-color-scheme.
  * 1) runs synchronously in <head>: sets html.bte-admin-dark before first paint (no flash);
  * 2) injects a small toggle button into the top bar (no template change needed).
  * Remove the one <script> line from admin/core/base.html to disable. */
@@ -7,14 +8,31 @@
   var KEY = 'theme', DARK = 'dark-theme', LIGHT = 'light-theme', CLS = 'bte-admin-dark';
   var root = document.documentElement;
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function systemDark() {
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+  }
+  function resolvedDark(saved) {
+    if (saved === DARK) return true;
+    if (saved === LIGHT) return false;
+    return systemDark();
+  }
   function apply(dark) {
     root.classList.toggle(CLS, dark);
     var b = document.getElementById('bte-admin-theme-toggle');
     if (b) { b.setAttribute('aria-pressed', dark ? 'true' : 'false'); b.title = dark ? 'Switch to light theme' : 'Switch to dark theme'; }
   }
-  apply(stored() === DARK);
+  apply(resolvedDark(stored()));
 
-  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(e.newValue === DARK); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(resolvedDark(e.newValue)); });
+  try {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onMq = function () {
+      var s = stored();
+      if (s !== DARK && s !== LIGHT) apply(resolvedDark(s));
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  } catch (e) {}
 
   function init() {
     var header = document.querySelector('header.main-header');
