@@ -1,0 +1,272 @@
+/* BTE nav overlay (JAN-12).
+   On small screens (< 640px) the Foundation #main-menu is taken out of flow
+   and overlaid below the header so a dim+blur backdrop can sit behind it.
+   Item typography and drilldown behaviour are unchanged.
+   Also styles the article Contents panel to match that menu. */
+
+:root {
+  --bte-nav-header-h: 9.0625rem;
+  --bte-nav-dur: 0.28s;
+  --bte-nav-ease: ease-out;
+  --bte-nav-dim: rgba(0, 0, 0, 0.45);
+  --bte-nav-menu-bg: #ffffff;
+  --bte-nav-menu-fg: #555555;
+}
+
+body.dark-theme {
+  --bte-nav-dim: rgba(0, 0, 0, 0.55);
+  --bte-nav-menu-bg: #1e1e1e;
+  --bte-nav-menu-fg: #f5f5f5;
+}
+
+/* ===== Backdrop ===== */
+.bte-nav-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: var(--bte-nav-backdrop-top, var(--bte-nav-header-h, 9.0625rem));
+  z-index: 90; /* sits under the header and the open menu/Contents panel */
+  background: var(--bte-nav-dim);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--bte-nav-dur) var(--bte-nav-ease),
+              visibility 0s linear var(--bte-nav-dur);
+}
+.bte-nav-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+
+html.bte-nav-lock,
+html.bte-nav-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Pin the header above the dim+blur layer while a menu is open. */
+html.bte-nav-open header.main-header {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 120 !important;
+  background-color: #ffffff;
+}
+html.bte-nav-open body.dark-theme header.main-header {
+  background-color: #1e1e1e;
+}
+
+/* ===== Foundation mobile menu: overlay below the header bar ===== */
+@media screen and (max-width: 39.9375em) {
+  html.bte-nav-open header.main-header > nav.top-nav#main-menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--bte-nav-header-h, 9.0625rem);
+    z-index: 130;
+    width: 100%;
+    background-color: var(--bte-nav-menu-bg) !important;
+    max-height: calc(100vh - var(--bte-nav-header-h, 9.0625rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+    pointer-events: auto !important;
+  }
+  body.dark-theme header.main-header > nav.top-nav#main-menu,
+  body.dark-theme header.main-header > nav.top-nav#main-menu .top-bar,
+  body.dark-theme header.main-header > nav.top-nav#main-menu .is-drilldown,
+  body.dark-theme header.main-header > nav.top-nav#main-menu .is-drilldown-submenu {
+    background-color: var(--bte-nav-menu-bg) !important;
+  }
+}
+
+/* ===== Article Contents: same look as the Foundation mobile menu ===== */
+.bte-ac[hidden], .bte-ac-fab[hidden] { display: none !important; }
+
+@media (min-width: 1024px) {
+  .bte-ac, .bte-ac-fab { display: none !important; }
+}
+
+@media (max-width: 1023.98px) {
+  .bte-ac {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--bte-nav-header-h, 9.0625rem);
+    z-index: 110;
+    width: 100%;
+    max-height: calc(100vh - var(--bte-nav-header-h, 9.0625rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background-color: var(--bte-nav-menu-bg);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+    font-family: Montserrat, sans-serif;
+  }
+  .bte-ac.is-open { display: block; }
+
+  .bte-ac .menu { margin: 0; }
+  .bte-ac .menu > li { display: block; }
+
+  .bte-ac a,
+  .bte-ac .bte-ac__row {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    padding: 20px 16px;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--bte-nav-menu-fg);
+    font-family: Montserrat, sans-serif !important;
+    font-weight: 400;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .bte-ac a:hover,
+  .bte-ac .bte-ac__row:hover {
+    color: var(--bte-red, #c8102e) !important;
+  }
+  body.dark-theme .bte-ac a:hover,
+  body.dark-theme .bte-ac .bte-ac__row:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  .bte-ac .bte-ac__row:focus-visible,
+  .bte-ac a:focus-visible {
+    outline: 2px solid #0b5fa5;
+    outline-offset: -2px;
+  }
+  body.dark-theme .bte-ac .bte-ac__row:focus-visible,
+  body.dark-theme .bte-ac a:focus-visible {
+    outline-color: #8ec9f7;
+  }
+
+  /* Parent chevron — same triangle as Foundation drilldown */
+  .bte-ac .bte-ac__row {
+    padding-right: 2.5rem;
+  }
+  .bte-ac .bte-ac__row::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 0;
+    border: inset 6px;
+    border-color: transparent transparent transparent #0a0a0a;
+    border-left-style: solid;
+    border-right-width: 0;
+    position: absolute;
+    top: 50%;
+    margin-top: -6px;
+    right: 1rem;
+  }
+  body.dark-theme .bte-ac .bte-ac__row::after {
+    border-color: transparent transparent transparent #f5f5f5;
+  }
+  .bte-ac .bte-ac__acc.is-open > .bte-ac__row::after {
+    border-color: #0a0a0a transparent transparent transparent;
+    border-top-style: solid;
+    border-bottom-width: 0;
+    border-left-style: solid;
+    border-right-width: 6px;
+    margin-top: -3px;
+  }
+  body.dark-theme .bte-ac .bte-ac__acc.is-open > .bte-ac__row::after {
+    border-color: #f5f5f5 transparent transparent transparent;
+  }
+
+  .bte-ac .bte-ac__pane {
+    display: none;
+    padding: 0 1.11111rem 1.11111rem;
+    color: var(--bte-nav-menu-fg);
+    font-family: Montserrat, sans-serif;
+    font-size: 0.95rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .bte-ac .bte-ac__acc.is-open > .bte-ac__pane { display: block; }
+  .bte-ac .bte-ac__pane a {
+    text-transform: none;
+    letter-spacing: 0;
+    padding: 0.4rem 0;
+    font-size: 0.95rem;
+    color: inherit;
+    display: inline;
+    width: auto;
+  }
+  .bte-ac .bte-ac__pane input,
+  .bte-ac .bte-ac__pane button,
+  .bte-ac .bte-ac__pane select,
+  .bte-ac .bte-ac__pane textarea {
+    text-transform: none;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.95rem;
+  }
+
+  /* Floating trigger */
+  .bte-ac-fab {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + var(--bte-ac-lift, 0px));
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.7rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: #003d71;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity var(--bte-nav-dur) var(--bte-nav-ease),
+                transform var(--bte-nav-dur) var(--bte-nav-ease),
+                bottom var(--bte-nav-dur) var(--bte-nav-ease);
+  }
+  .bte-ac-fab.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .bte-ac-fab:focus-visible { outline: 3px solid #0b5fa5; outline-offset: 3px; }
+  body.dark-theme .bte-ac-fab {
+    background: #8ec9f7;
+    color: #0b1d2d;
+  }
+  body.dark-theme .bte-ac-fab:focus-visible { outline-color: #8ec9f7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bte-nav-backdrop,
+  .bte-ac-fab {
+    transition: none !important;
+  }
+  .bte-nav-backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

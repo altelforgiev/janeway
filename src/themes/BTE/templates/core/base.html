@@ -17,7 +17,10 @@
     <title>{% block title %}{{ request.journal.name }}{% endblock title %}</title>
     {% block head %}{% endblock head %}
     <link rel="sitemap" type="application/xml" title="Sitemap" href="{% url 'website_sitemap' %}">
-    <link href="{% static "OLH/css/app.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/app.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/ref-backlinks.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/dark-theme-fixes.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/nav-overlay.css" %}" rel="stylesheet">
     <link href="{% static "common/css/index.css" %}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
     {# Google Material Symbols #}
@@ -109,6 +112,15 @@
             -webkit-mask-image: -webkit-linear-gradient(top, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
         }
+        {# fullScreen is off: keep the canvas inside #particles-js (the header), not position:fixed over the page #}
+        #particles-js canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+        }
 
         {# Выносим контент шапки поверх частиц #}
         .main-header .main {
@@ -163,6 +175,10 @@
             padding: 0.7rem 1rem;
             font-weight: bold;
             font-size: 1.2rem;
+            color: var(--bte-blue) !important; {# Фирменный синий #003d71 в светлой теме #}
+        }
+        {# If the title is ever wrapped in a home link, hover uses the red accent like the rest of the header #}
+        .top-bar a:hover .menu-text {
             color: var(--bte-red) !important;
         }
 
@@ -311,14 +327,6 @@
             line-height: 1.2 !important;
         }
 
-        @media screen and (max-width: 640px) {
-            #issue_top .olh-banner-heading h1,
-            #issue_top .olh-banner-heading h2,
-            #issue_top h2.em {
-                font-size: var(--step-3) !important;
-            }
-        }
-
         #issue_top .cover-credit-link {
             position: absolute;
             bottom: 1rem;
@@ -337,6 +345,42 @@
         #issue_top .cover-credit-link .material-symbols-outlined {
             font-size: 1.5rem;
             vertical-align: middle;
+        }
+
+        {# Mobile only (Foundation small, same 640px cutoff already used here).
+           Shrink the issue-cover caption and dark band; desktop/tablet unchanged. #}
+        @media screen and (max-width: 640px) {
+            #issue_top .olh-banner-heading {
+                padding: 0.5rem 0.75rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            #issue_top .olh-banner-heading h1,
+            #issue_top .olh-banner-heading h2 {
+                font-size: 0.875rem !important;
+                line-height: 1.2 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            #issue_top h2.em {
+                font-size: var(--step-3) !important;
+            }
+            #issue_top .cover-credit-link {
+                position: static;
+                bottom: auto;
+                right: auto;
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                line-height: 1;
+            }
+            #issue_top .cover-credit-link .material-symbols-outlined {
+                font-size: 1rem;
+            }
         }
 
         {# ОБНОВЛЕННЫЙ СТИЛЬ БЛОКОВ И САЙДБАРА #}
@@ -721,6 +765,22 @@
             background-color: #1e1e1e !important;
             border-color: #333 !important;
         }
+        {# Mobile search panel: drop the inline #fff so the dark theme can override it #}
+        #search-menu {
+            background-color: #ffffff;
+        }
+        body.dark-theme #search-menu {
+            background-color: #1e1e1e;
+        }
+        body.dark-theme #search-menu .input-group-label,
+        body.dark-theme #search-menu .input-group-field {
+            background-color: #2a2a2a !important;
+            color: #f5f5f5 !important;
+            border-color: #444 !important;
+        }
+        body.dark-theme #search-menu .input-group-field::placeholder {
+            color: #b0b0b0 !important;
+        }
         body.dark-theme .language-menu button {
             color: #f5f5f5;
         }
@@ -977,7 +1037,49 @@
           }
         }
 
-    </style>
+    
+        /* JAN-26: paint the root background before <body> so a dark system/saved
+           theme does not flash light. The class on <body> still owns component styles. */
+        html[data-theme-resolved="dark"] {
+            background-color: #121212;
+            color-scheme: dark;
+        }
+        html[data-theme-resolved="light"] {
+            color-scheme: light;
+        }
+
+        /* JAN-26: one cycling theme button. Icon shows the current mode. */
+        .theme-toggle-btn .theme-icon {
+            display: none;
+        }
+        html[data-theme-mode="light-theme"] .theme-toggle-btn .theme-icon-light,
+        html[data-theme-mode="dark-theme"] .theme-toggle-btn .theme-icon-dark,
+        html[data-theme-mode="system"] .theme-toggle-btn .theme-icon-system,
+        html:not([data-theme-mode]) .theme-toggle-btn .theme-icon-system {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle-btn .theme-icon-system {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+        .title-bar.toggle .theme-icon-system {
+            width: 1.25rem !important;
+            height: 1.25rem !important;
+        }
+        /* JAN-26 follow-up: app.css (<=39.9375em) sets `header svg { padding-left: 0.69444rem }`.
+           The SVG is border-box, so on mobile that inset shrank the drawn half-circle to ~7px.
+           Remove the padding so the system icon fills its 1.25rem box like the sun/moon glyphs. */
+        header .theme-toggle-btn svg.theme-icon.theme-icon-system {
+            padding: 0 !important;
+        }
+        .theme-toggle-btn:focus-visible {
+            outline: 2px solid var(--bte-red);
+            outline-offset: 2px;
+        }
+
+</style>
     {% block css %}{% endblock %}
 
     {# D3.js is loaded only by journal/index.html when the readers map is enabled #}
@@ -985,11 +1087,28 @@
     {% hook 'base_head_css' %}
     {% include "common/elements/favicons.html" %}
     {% include "common/elements/analytics.html" %}
+
+    {# JAN-26: resolve light / dark / system before first paint. #}
+    <script>
+    (function () {
+        var KEY = 'theme';
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        var mode = (saved === 'light-theme' || saved === 'dark-theme' || saved === 'system') ? saved : 'system';
+        var systemDark = false;
+        try { systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        var dark = mode === 'dark-theme' || (mode === 'system' && systemDark);
+        var root = document.documentElement;
+        root.setAttribute('data-theme-mode', mode);
+        root.setAttribute('data-theme-resolved', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+    })();
+    </script>
 </head>
 <body>
-{# Immediately apply theme class to body to prevent flashing #}
+{# Apply the resolved theme (saved light/dark, or system) to <body> before content. #}
 <script>
-    if (localStorage.getItem('theme') === 'dark-theme') {
+    if (document.documentElement.getAttribute('data-theme-resolved') === 'dark') {
         document.body.classList.add('dark-theme');
     }
 </script>
@@ -1031,8 +1150,10 @@
                         </button>
                     </div>
                     <div class="hide-for-medium">
-                        <button type="button" class="btn btn-link theme-toggle-btn" aria-label="Toggle Theme">
-                            <span class="material-symbols-outlined theme-icon">dark_mode</span>
+                        <button type="button" class="btn btn-link theme-toggle-btn" aria-label="Theme: system. Switch to light." title="Theme: system. Switch to light.">
+                            <span class="material-symbols-outlined theme-icon theme-icon-light" aria-hidden="true">light_mode</span>
+                            <span class="material-symbols-outlined theme-icon theme-icon-dark" aria-hidden="true">dark_mode</span>
+                            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="currentColor"/></svg>
                         </button>
                     </div>
                 </div>
@@ -1040,7 +1161,7 @@
 
             {% if request.journal %}
             {# Mobile Search Menu #}
-            <div id="search-menu" class="show-for-small-only" style="display: none; padding: 1rem; background: #fff;">
+            <div id="search-menu" class="show-for-small-only" style="display: none; padding: 1rem;">
                 <ul class="menu global-search">
                     <li>
                         <form method="POST" action="{% url 'search' %}">
@@ -1110,8 +1231,10 @@
 
                     {# Theme Toggle #}
                     <li>
-                        <button type="button" class="theme-toggle-btn" aria-label="Toggle Theme">
-                            <span class="material-symbols-outlined theme-icon">dark_mode</span>
+                        <button type="button" class="theme-toggle-btn" aria-label="Theme: system. Switch to light." title="Theme: system. Switch to light.">
+                            <span class="material-symbols-outlined theme-icon theme-icon-light" aria-hidden="true">light_mode</span>
+                            <span class="material-symbols-outlined theme-icon theme-icon-dark" aria-hidden="true">dark_mode</span>
+                            <svg class="theme-icon theme-icon-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" fill="currentColor"/></svg>
                         </button>
                     </li>
                 </ul>
@@ -1168,8 +1291,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 {% endif %}
 
-{# Скрипт tsParticles (современная альтернатива particles.js) #}
-<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+{# Облегчённый бандл @tsparticles/slim v3.9.1 (закреплён, с SRI; ~42 КБ gzip вместо 170 КБ) #}
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"
+        integrity="sha384-5kcDJ+ffJMa++kaV4PRkP1XvsEfY8/TRo+szgO3MHfkufilpbHEAT0t2V2nPK14E"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
 
 <script>
     $(document).ready(function() {
@@ -1180,117 +1306,238 @@
         const themeIcons = document.querySelectorAll('.theme-icon');
         const body = document.body;
 
-        {# Configuration for light theme particles #}
-        const lightParticlesConfig = {
-          "particles": {
-            "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
-            "color": { "value": "#003d71" }, {# Фирменный синий #}
-            "shape": { "type": "circle" },
-            "opacity": { "value": 0.4, "random": false },
-            "size": { "value": 3, "random": true },
-            "line_linked": {
-              "enable": true,
-              "distance": 150,
-              "color": "#c8102e", {# Фирменный красный #}
-              "opacity": 0.3,
-              "width": 1
-            },
-            "move": {
-              "enable": true,
-              "speed": 0.8, {# Уменьшенная скорость #}
-              "direction": "none",
-              "random": false,
-              "straight": false,
-              "out_mode": "out",
-              "bounce": false
+        function prefersReducedMotion() {
+            try {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) {
+                return false;
             }
-          },
-          "interactivity": {
-            "detect_on": "window", {# Определение событий мыши по всему окну шапки #}
-            "events": {
-              "onhover": { "enable": true, "mode": "grab" }, {# Реакция на наведение #}
-              "onclick": { "enable": true, "mode": "push" }, {# Реакция на клик #}
-              "resize": true
-            },
-            "modes": {
-              "grab": { "distance": 140, "line_linked": { "opacity": 0.8 } },
-              "push": { "particles_nb": 3 }
-            }
-          },
-          "retina_detect": true
-        };
+        }
 
-        {# Configuration for dark theme particles #}
-        const darkParticlesConfig = {
-          "particles": {
-            "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
-            "color": { "value": "#ffffff" }, {# Белые частицы #}
-            "shape": { "type": "circle" },
-            "opacity": { "value": 0.5, "random": false },
-            "size": { "value": 3, "random": true },
-            "line_linked": {
-              "enable": true,
-              "distance": 150,
-              "color": "#c8102e", {# Фирменный красный (оставлен без изменений) #}
-              "opacity": 0.4,
-              "width": 1
+        {# Единая конфигурация под светлую и тёмную темы для @tsparticles/slim v3 #}
+        const createParticlesConfig = (isDark, reduced) => ({
+            fpsLimit: 60,
+            pauseOnBlur: true,
+            pauseOnOutsideViewport: true,
+            detectRetina: true,
+            fullScreen: { enable: false },
+            particles: {
+                number: {
+                    value: 40,
+                    density: {
+                        enable: true,
+                        width: 800,
+                        height: 800
+                    },
+                    limit: {
+                        mode: "delete",
+                        value: 80
+                    }
+                },
+                color: {
+                    value: isDark ? "#ffffff" : "#003d71"
+                },
+                shape: {
+                    type: "circle"
+                },
+                opacity: {
+                    value: isDark ? 0.5 : 0.4
+                },
+                size: {
+                    value: { min: 1.5, max: 3 }
+                },
+                links: {
+                    enable: true,
+                    distance: 150,
+                    color: "#c8102e",
+                    opacity: isDark ? 0.4 : 0.3,
+                    width: 1
+                },
+                move: {
+                    enable: !reduced,
+                    speed: 0.8,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    outModes: {
+                        default: "out"
+                    }
+                }
             },
-            "move": {
-              "enable": true,
-              "speed": 0.8, {# Уменьшенная скорость #}
-              "direction": "none",
-              "random": false,
-              "straight": false,
-              "out_mode": "out",
-              "bounce": false
+            interactivity: {
+                detectsOn: "canvas",
+                events: {
+                    onHover: {
+                        enable: !reduced,
+                        mode: "grab"
+                    },
+                    onClick: {
+                        enable: !reduced,
+                        mode: "push"
+                    },
+                    resize: {
+                        enable: true
+                    }
+                },
+                modes: {
+                    grab: {
+                        distance: 140,
+                        links: {
+                            opacity: 0.8
+                        }
+                    },
+                    push: {
+                        quantity: 3
+                    }
+                }
             }
-          },
-          "interactivity": {
-            "detect_on": "window", {# Определение событий мыши по всему окну шапки #}
-            "events": {
-              "onhover": { "enable": true, "mode": "grab" }, {# Реакция на наведение #}
-              "onclick": { "enable": true, "mode": "push" }, {# Реакция на клик #}
-              "resize": true
-            },
-            "modes": {
-              "grab": { "distance": 140, "line_linked": { "opacity": 0.8 } },
-              "push": { "particles_nb": 3 }
+        });
+
+        async function destroyExistingParticles() {
+            if (typeof tsParticles === 'undefined') {
+                return;
             }
-          },
-          "retina_detect": true
-        };
+            const items = (typeof tsParticles.dom === 'function') ? tsParticles.dom() : [];
+            const list = [];
+            for (let i = 0; i < (items.length || 0); i++) {
+                list.push(items[i]);
+            }
+            for (const c of list) {
+                try {
+                    if (c && typeof c.destroy === 'function') {
+                        c.destroy();
+                    }
+                } catch (e) {}
+            }
+            const host = document.getElementById('particles-js');
+            if (host) {
+                host.querySelectorAll('canvas').forEach(function(el) { el.remove(); });
+            }
+        }
 
         async function initParticles() {
-            if (typeof tsParticles !== 'undefined') {
-                const config = document.body.classList.contains('dark-theme') ? darkParticlesConfig : lightParticlesConfig;
-                {# tsParticles.load автоматически заменяет/уничтожает старый инстанс с таким же ID #}
-                await tsParticles.load('particles-js', config);
+            if (typeof tsParticles === 'undefined') {
+                return;
+            }
+            {# The slim UMD bundle exports loadSlim(); plugins must be registered once on the engine #}
+            if (typeof loadSlim === 'function' && !window.__bteSlimLoaded) {
+                await loadSlim(tsParticles);
+                window.__bteSlimLoaded = true;
+            }
+            await destroyExistingParticles();
+            const isDark = document.body.classList.contains('dark-theme');
+            const reduced = prefersReducedMotion();
+            await tsParticles.load({
+                id: 'particles-js',
+                options: createParticlesConfig(isDark, reduced)
+            });
+            {# Density scales number.limit; pin a hard cap of 80 so click-push cannot grow without bound. #}
+            enforceParticleCap(80);
+        }
+
+        function enforceParticleCap(cap) {
+            const c = (typeof tsParticles !== 'undefined' && typeof tsParticles.domItem === 'function')
+                ? tsParticles.domItem(0) : null;
+            if (c && c.particles) {
+                c.particles._limit = cap;
+            }
+        }
+        window.addEventListener('resize', function() { enforceParticleCap(80); });
+
+        // JAN-26: cycle Light -> Dark -> System -> Light. Icon shows the current mode.
+        // Missing localStorage key means System (new visitors). Saved light-theme / dark-theme keep the explicit choice.
+        const THEME_KEY = 'theme';
+        const THEME_ORDER = ['light-theme', 'dark-theme', 'system'];
+        const THEME_LABELS = {
+            'light-theme': 'Theme: light. Switch to dark.',
+            'dark-theme': 'Theme: dark. Switch to system.',
+            'system': 'Theme: system. Switch to light.'
+        };
+        let systemMq = null;
+        try { systemMq = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
+        let particlesChain = Promise.resolve();
+        let appliedDark = body.classList.contains('dark-theme');
+
+        function readThemeMode() {
+            var saved = null;
+            try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+            if (saved === 'light-theme' || saved === 'dark-theme' || saved === 'system') {
+                return saved;
+            }
+            return 'system';
+        }
+
+        function systemPrefersDark() {
+            return !!(systemMq && systemMq.matches);
+        }
+
+        function resolvedIsDark(mode) {
+            if (mode === 'dark-theme') return true;
+            if (mode === 'light-theme') return false;
+            return systemPrefersDark();
+        }
+
+        function updateThemeControls(mode) {
+            var label = THEME_LABELS[mode] || THEME_LABELS['system'];
+            themeToggleBtns.forEach(function (btn) {
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            });
+        }
+
+        function applyThemeMode(mode, opts) {
+            opts = opts || {};
+            var dark = resolvedIsDark(mode);
+            var root = document.documentElement;
+            root.setAttribute('data-theme-mode', mode);
+            root.setAttribute('data-theme-resolved', dark ? 'dark' : 'light');
+            root.style.colorScheme = dark ? 'dark' : 'light';
+            body.classList.toggle('dark-theme', dark);
+            updateThemeControls(mode);
+            if (opts.persist) {
+                try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+            }
+            if (dark !== appliedDark) {
+                appliedDark = dark;
+                particlesChain = particlesChain.then(function () { return initParticles(); }).catch(function () {});
             }
         }
 
-        if (localStorage.getItem('theme') === 'dark-theme') {
-            themeIcons.forEach(icon => icon.textContent = 'light_mode');
+        function cycleThemeMode() {
+            var mode = readThemeMode();
+            var idx = THEME_ORDER.indexOf(mode);
+            var next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+            applyThemeMode(next, { persist: true });
         }
 
-        themeToggleBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                body.classList.toggle('dark-theme');
-                const isDark = body.classList.contains('dark-theme');
+        applyThemeMode(readThemeMode(), { persist: false });
 
-                if (isDark) {
-                    localStorage.setItem('theme', 'dark-theme');
-                    themeIcons.forEach(icon => icon.textContent = 'light_mode');
-                } else {
-                    localStorage.setItem('theme', 'light-theme');
-                    themeIcons.forEach(icon => icon.textContent = 'dark_mode');
-                }
-
-                {# Re-initialize particles with the new theme colors #}
-                initParticles();
+        themeToggleBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                cycleThemeMode();
             });
         });
 
-        {# Initialize Particles.js on page load #}
+        if (systemMq) {
+            var onSystemChange = function () {
+                if (readThemeMode() === 'system') {
+                    applyThemeMode('system', { persist: false });
+                }
+            };
+            if (typeof systemMq.addEventListener === 'function') {
+                systemMq.addEventListener('change', onSystemChange);
+            } else if (typeof systemMq.addListener === 'function') {
+                systemMq.addListener(onSystemChange);
+            }
+        }
+
+        window.addEventListener('storage', function (e) {
+            if (e.key === THEME_KEY) {
+                applyThemeMode(readThemeMode(), { persist: false });
+            }
+        });
+
+        {# Initialize particles on page load #}
         initParticles();
     });
 </script>
@@ -1325,6 +1572,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+<script src="{% static "BTE/js/nav-overlay.js" %}"></script>
 {% block js %}{% endblock %}
 {% if request.journal and journal_settings.general.display_cookie_notice %}
     {% include "elements/cookie_notice.html" %}

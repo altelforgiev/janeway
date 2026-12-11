@@ -81,6 +81,8 @@ src/core/settings.py
 mydatabase
 node_modules/
 src/plugins/*
+!src/plugins/.gitkeep
+!src/plugins/bte_geo/
 src/media/profile_images/*
 
 # PyCharm
@@ -153,3 +155,17 @@ jenkins/test-results
 jenkins/test_results
 
 src/file_editor
+
+# BTE: geo-analytics data and local runtime files — never commit.
+# map_stats* hold visitor IP addresses; *.mmdb are GeoIP databases fetched at
+# runtime (GeoLite2-Country.mmdb is tracked upstream and stays tracked: this
+# only prevents NEW files being added); GeoIP.conf would hold a MaxMind key.
+/src/metrics/map_stats*.json
+/src/metrics/map_stats*.jsonl
+/src/metrics/map_stats*.tmp
+/src/metrics/geolocation/*.mmdb
+/src/metrics/geolocation/*.mmdb.tmp
+/src/metrics/geolocation/tor_exit_nodes.txt
+/src/metrics/geolocation/vpn_datacenter_ipv4.txt
+GeoIP.conf
+/docker-compose.yml.bak_*

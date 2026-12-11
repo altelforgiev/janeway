@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.contrib.auth import logout
+from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import get_object_or_404
 
 from rest_framework import viewsets, status
@@ -720,6 +721,7 @@ def kbart(request, tsv=True):
     return response
 
 
+@staff_member_required
 def swagger_ui(request):
     template = "apis/swagger_ui.html"
     context = {"schema_url": "openapi-schema"}
@@ -727,6 +729,7 @@ def swagger_ui(request):
     return render(request, template, context)
 
 
+@staff_member_required
 def redoc(request):
     template = "apis/redoc.html"
     context = {"schema_url": "openapi-schema"}

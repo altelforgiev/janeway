@@ -12,6 +12,26 @@
 
 {% block head %}
     <link href="{% static "common/lightbox/css/lightbox.css" %}" rel="stylesheet" />
+    {% get_current_language as BTE_AC_LANG %}
+    <link href="{% static "BTE/css/article-contents.css" %}" rel="stylesheet">
+    <link href="{% static "BTE/css/article-metrics.css" %}" rel="stylesheet">
+    <script>
+    window.BTE_AC_I18N = {
+    {% if BTE_AC_LANG == 'ru' %}
+      close: "{% filter escapejs %}Закрыть{% endfilter %}",
+      contents: "{% filter escapejs %}Содержание{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Сведения о статье{% endfilter %}"
+    {% elif BTE_AC_LANG == 'kk' %}
+      close: "{% filter escapejs %}Жабу{% endfilter %}",
+      contents: "{% filter escapejs %}Мазмұны{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Мақала туралы ақпарат{% endfilter %}"
+    {% else %}
+      close: "{% filter escapejs %}Close{% endfilter %}",
+      contents: "{% filter escapejs %}Contents{% endfilter %}",
+      articleInfo: "{% filter escapejs %}Article Information{% endfilter %}"
+    {% endif %}
+    };
+    </script>
     {% include "elements/article_meta_tags.html" %}
 {% endblock %}
 
@@ -385,6 +405,25 @@
                                 {% endif %}
                             {% endwith %}
 
+                            {% with article.get_doi as doi %}
+                                {% if doi %}
+                                 <div id="bte-article-metrics" class="section bte-article-metrics" hidden>
+                                     <h2>{% trans "Metrics" %}</h2>
+                                     <div class="bte-article-metrics__items">
+                                         <span class="__dimensions_badge_embed__"
+                                               data-doi="{{ doi }}"
+                                               data-hide-zero-citations="true"
+                                               data-style="small_rectangle"
+                                               data-legend="hover-bottom"></span>
+                                         <div class="altmetric-embed"
+                                              data-badge-type="donut"
+                                              data-doi="{{ doi }}"
+                                              data-hide-no-mentions="true"></div>
+                                     </div>
+                                 </div>
+                                {% endif %}
+                            {% endwith %}
+
                         {% if article.has_publication_details %}
                          <div class="section">
                              <h2>{% trans "Publication details" %}</h2>
@@ -543,7 +582,6 @@
 {% endblock body %}
 
 {% block js %}
-    <script type='text/javascript' src='https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js'></script>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.2/MathJax.js?config=TeX-MML-AM_CHTML'></script>
     {% hook 'article_js_block' %}
     {% comment %}
@@ -558,7 +596,16 @@
     <script src="{% static "common/lightbox/js/lightbox.js" %}"></script>
     <script src="{% static "common/js/clipboard.js" %}"></script>
     <script src="{% static "common/js/reversable-links.js" %}"></script>
+    <script src="{% static "BTE/js/ref-backlinks.js" %}"></script>
     <script src="{% static "common/js/text_readability.js" %}"></script>
     <script src="{% static 'js/article_toc.js' %}"></script>
+    <script src="{% static "BTE/js/article-contents.js" %}"></script>
     <script src="{% static 'js/article_tables.js' %}"></script>
+    {% with article.get_doi as doi %}
+    {% if doi %}
+    <script src="{% static "BTE/js/article-metrics.js" %}"></script>
+    <script async src="https://badge.dimensions.ai/static/ai/badge.js" charset="utf-8"></script>
+    <script async src="https://embed.altmetric.com/assets/embed.js"></script>
+    {% endif %}
+    {% endwith %}
 {% endblock js %}

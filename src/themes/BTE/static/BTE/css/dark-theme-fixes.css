@@ -1,0 +1,275 @@
+/* BTE dark theme: contrast fixes (JAN-11, 2026-12-02).
+   Everything is scoped to body.dark-theme, so the light theme is unchanged.
+   Only colors, backgrounds and borders are set here: no font family, size or
+   text styling is touched (article body typography stays as is).
+   Target: WCAG AA (>= 4.5:1 for text).
+
+   Root causes:
+   - core common.css gives .table-caption / .fig-caption a fixed light-grey
+     background (#f0f0f0) and Foundation gives .callout.* pastel backgrounds,
+     while the dark theme forces light text (#f5f5f5) on p/dt/dd/li.
+   - OLH app.css colours "#content .side-info h2" with --primary-dark-color
+     (#062657), which is not overridden for the dark theme.
+   - OLH app.css .dyslexia-friendly sets a beige background on every element
+     it is toggled on, while the dark theme forces light text on p/li/td. */
+
+/* 1. Funding block and other Foundation callouts inside the article */
+body.dark-theme .callout {
+  background-color: #1f2a35;
+  border-color: #3a4a5a;
+  color: #f5f5f5;
+}
+body.dark-theme .callout.primary   { background-color: #1b2a3a; border-color: #34506b; }
+body.dark-theme .callout.secondary { background-color: #2a2a2a; border-color: #444444; }
+body.dark-theme .callout.success   { background-color: #1a2e22; border-color: #2f5a41; }
+body.dark-theme .callout.warning   { background-color: #38301a; border-color: #6b5a22; }
+body.dark-theme .callout.alert     { background-color: #3a1f1c; border-color: #7a3b34; }
+body.dark-theme .callout h1,
+body.dark-theme .callout h2,
+body.dark-theme .callout h3,
+body.dark-theme .callout h4,
+body.dark-theme .callout h5,
+body.dark-theme .callout h6,
+body.dark-theme .callout dt,
+body.dark-theme .callout dd,
+body.dark-theme .callout p,
+body.dark-theme .callout li,
+body.dark-theme .callout span {
+  color: #f5f5f5;
+}
+body.dark-theme .callout dt.key {
+  color: #cfe3f5;
+}
+body.dark-theme .callout a {
+  color: #7cc0f5;
+}
+
+/* 2. Table and figure captions (JATS -> HTML output uses a light grey box) */
+body.dark-theme .table-caption,
+body.dark-theme .fig-caption {
+  background: #262626;
+  border: 1px solid #3a3a3a;
+  color: #f5f5f5;
+}
+body.dark-theme .table-caption p,
+body.dark-theme .table-caption span,
+body.dark-theme .fig-caption p,
+body.dark-theme .fig-caption span {
+  color: #f5f5f5;
+}
+body.dark-theme .table-caption a,
+body.dark-theme .fig-caption a {
+  color: #7cc0f5;
+}
+
+/* 3. Dyslexia mode: dark warm tint instead of the beige block, light-cream text.
+   The class is toggled on every element of #article, so the same background
+   is used for all of them (no patchwork) and tables stay transparent. */
+body.dark-theme .dyslexia-friendly {
+  background-color: #23211a;
+  color: #efe9d0;
+}
+body.dark-theme .dyslexia-friendly h1,
+body.dark-theme .dyslexia-friendly h2,
+body.dark-theme .dyslexia-friendly h3,
+body.dark-theme .dyslexia-friendly h4,
+body.dark-theme .dyslexia-friendly h5,
+body.dark-theme .dyslexia-friendly h6 {
+  color: #f7f2da;
+}
+body.dark-theme .dyslexia-friendly p,
+body.dark-theme .dyslexia-friendly li,
+body.dark-theme .dyslexia-friendly dd,
+body.dark-theme .dyslexia-friendly dt,
+body.dark-theme .dyslexia-friendly td,
+body.dark-theme .dyslexia-friendly th,
+body.dark-theme .dyslexia-friendly caption {
+  color: #efe9d0;
+}
+body.dark-theme .dyslexia-friendly i,
+body.dark-theme .dyslexia-friendly em {
+  background-color: #3a3720;
+  color: #f7f2da;
+}
+body.dark-theme .dyslexia-friendly .summary .top,
+body.dark-theme .dyslexia-friendly .summary .bottom {
+  background-color: #23211a;
+}
+body.dark-theme .dyslexia-friendly.table-caption,
+body.dark-theme .dyslexia-friendly.fig-caption {
+  background: #2d2a1f;
+}
+body.dark-theme .dyslexia-friendly.callout {
+  background-color: #2a2820;
+}
+
+/* 4. Right-hand article sidebar headings (Share, Files, Issue, Identifiers,
+   Publication details, Table of Contents, File Checksums (MD5)) */
+body.dark-theme #content .side-info h2,
+body.dark-theme #content .side-info h3 {
+  color: #ffffff;
+}
+body.dark-theme #content .side-info .section {
+  border-bottom-color: #333333;
+}
+
+/* 5. Registration page (admin/core/accounts/register.html in the BTE theme).
+   The page template sets light surfaces (.register-card #fff, labels #555,
+   password-rules #666, callout #f9f9f9) in a style block; those selectors
+   are as specific as body.dark-theme .callout, so these rules go one
+   class deeper and only change colours. */
+body.dark-theme .register-card {
+  background: #18212c;
+  border-color: #34445a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+body.dark-theme .register-card h3 {
+  color: #f5f5f5;
+}
+body.dark-theme .register-card label,
+body.dark-theme .register-card p,
+body.dark-theme .register-card li,
+body.dark-theme .register-card .captcha-question {
+  color: #e8edf3;
+}
+body.dark-theme .register-card .password-rules,
+body.dark-theme .register-card .help-text {
+  color: #b8c2ce !important;
+}
+body.dark-theme .register-card .callout {
+  background: #1b2a3a;
+  color: #e8edf3;
+  border-left-color: #c8102e;
+}
+body.dark-theme .register-card .callout h5,
+body.dark-theme .register-card .callout p,
+body.dark-theme .register-card .callout li,
+body.dark-theme .register-card .register-page-notice,
+body.dark-theme .register-card .register-page-notice p {
+  color: #e8edf3;
+}
+body.dark-theme .register-card .callout a,
+body.dark-theme .register-card .register-page-notice a,
+body.dark-theme .register-card a {
+  color: #8cc0ff;
+}
+body.dark-theme .register-card a:hover,
+body.dark-theme .register-card a:focus {
+  color: #cfe3ff;
+}
+body.dark-theme .register-card input[type="text"],
+body.dark-theme .register-card input[type="email"],
+body.dark-theme .register-card input[type="password"],
+body.dark-theme .register-card input[type="number"],
+body.dark-theme .register-card select,
+body.dark-theme .register-card textarea {
+  background-color: #0f1720;
+  color: #e8edf3;
+  border-color: #8795a8;
+}
+body.dark-theme .register-card input::placeholder,
+body.dark-theme .register-card textarea::placeholder {
+  color: #9aa7b8;
+}
+body.dark-theme .register-card input:focus,
+body.dark-theme .register-card select:focus,
+body.dark-theme .register-card textarea:focus {
+  border-color: #8cc0ff;
+}
+body.dark-theme .register-card .red,
+body.dark-theme .register-card abbr.req,
+body.dark-theme .register-card small.error,
+body.dark-theme .register-card .error {
+  color: #ff8a9a;
+}
+body.dark-theme .register-card .alert-box,
+body.dark-theme .register-card .callout.alert {
+  background-color: #3a1f1c;
+  color: #ffd6dc;
+  border-color: #7a3b34;
+}
+body.dark-theme .register-card input[type="checkbox"],
+body.dark-theme .register-card input[type="radio"] {
+  accent-color: #8cc0ff;
+}
+body.dark-theme .register-card .orcid-button {
+  background-color: #a6ce39;
+  color: #1b2430;
+  border-color: #6b8f14;
+}
+body.dark-theme .register-card .orcid-button:hover {
+  background-color: #8fb82e;
+  color: #10161e;
+}
+body.dark-theme .reveal {
+  background: #18212c;
+  color: #e8edf3;
+  border-color: #34445a;
+}
+body.dark-theme .reveal h1,
+body.dark-theme .reveal h2,
+body.dark-theme .reveal p,
+body.dark-theme .reveal .lead {
+  color: #e8edf3;
+}
+body.dark-theme .reveal .close-button {
+  color: #e8edf3;
+}
+
+/* JAN-17: article hero title plate (desktop/tablet photo banner only).
+   The mobile title lives in section.meta.show-for-small-only and has no photo;
+   these selectors do not apply there. Article body type is not changed. */
+section.meta.hide-for-small-only .olh-banner > .overlay::before {
+  background: transparent;
+}
+
+section.meta.hide-for-small-only .olh-banner-heading {
+  width: fit-content;
+  max-width: calc(100% - 2.5rem);
+  left: 1.25rem;
+  right: auto;
+  bottom: 1.25rem;
+  box-sizing: border-box;
+  padding: 0.9rem 1.25rem 1rem;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none !important;
+  z-index: 2;
+}
+
+@supports ((-webkit-backdrop-filter: blur(14px)) or (backdrop-filter: blur(14px))) {
+  section.meta.hide-for-small-only .olh-banner-heading {
+    background-color: rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}
+
+section.meta.hide-for-small-only .olh-banner-heading,
+section.meta.hide-for-small-only .olh-banner-heading h1,
+section.meta.hide-for-small-only .olh-banner-heading h1.text-with-shadow,
+section.meta.hide-for-small-only .olh-banner-heading .text-with-shadow,
+section.meta.hide-for-small-only .olh-banner-heading p,
+section.meta.hide-for-small-only .olh-banner-heading pre,
+section.meta.hide-for-small-only .olh-banner-heading a {
+  color: #ffffff;
+  text-shadow: none !important;
+}
+
+section.meta.hide-for-small-only .olh-banner-heading h1 {
+  overflow-wrap: break-word;
+}
+
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading h1,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading h1.text-with-shadow,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading .text-with-shadow,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading p,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading pre,
+body.dark-theme section.meta.hide-for-small-only .olh-banner-heading a {
+  color: #ffffff;
+  text-shadow: none !important;
+}
