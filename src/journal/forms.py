@@ -13,7 +13,7 @@ from tinymce.widgets import TinyMCE
 
 from core import models as core_models
 from core.forms import FullSettingEmailForm
-from journal import models as journal_models, logic
+from journal import contact_antispam, models as journal_models, logic
 from utils.forms import CaptchaForm
 
 SEARCH_SORT_OPTIONS = [
@@ -45,6 +45,26 @@ class ContactForm(forms.ModelForm, CaptchaForm):
         if subject:
             self.fields["subject"].initial = subject
 
+        self.fields["body"].help_text = _(
+            "Links are not allowed, except %(domains)s."
+        ) % {"domains": contact_antispam.allowed_domains_text()}
+
+        # Honeypot: invisible to people, tempting to bots. Never required.
+        self.fields[contact_antispam.HONEYPOT_FIELD_NAME] = forms.CharField(
+            required=False,
+            label="",
+            widget=forms.TextInput(
+                attrs={
+                    "tabindex": "-1",
+                    "autocomplete": "off",
+                    "aria-hidden": "true",
+                    # self-hiding, for themes that render the form generically
+                    "style": "position:absolute;left:-10000px;top:auto;"
+                    "width:1px;height:1px;overflow:hidden;",
+                }
+            ),
+        )
+
         if contacts:
             contact_choices = []
             for contact in contacts:
@@ -59,6 +79,19 @@ class ContactForm(forms.ModelForm, CaptchaForm):
     class Meta:
         model = core_models.Contact
         fields = ("recipient", "sender", "subject", "body")
+
+    @property
+    def honeypot_filled(self):
+        value = self.data.get(contact_antispam.HONEYPOT_FIELD_NAME, "")
+        return bool(str(value).strip())
+
+    def clean_subject(self):
+        subject = self.cleaned_data.get("subject", "")
+        cleaned = contact_antispam.strip_links(subject)
+        return " ".join(cleaned.split())
+
+    def clean_body(self):
+        return contact_antispam.strip_links(self.cleaned_data.get("body", ""))
 
 
 class ResendEmailForm(forms.Form):

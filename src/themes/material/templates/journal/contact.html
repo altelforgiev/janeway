@@ -42,6 +42,7 @@
                         {% csrf_token %}
 
                         {{ contact_form|materializecss }}
+                        {% include "common/elements/contact_antispam.html" with skip_honeypot=True %}
 
                         <button type="submit" class="btn">{% trans "Send Message" %}</button>
                     </form>

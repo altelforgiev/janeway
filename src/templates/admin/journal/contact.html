@@ -47,6 +47,7 @@
                         {{ contact_form.subject|foundation }}
                         {{ contact_form.body|foundation }}
                         {{ contact_form.captcha|foundation }}
+                        {% include "common/elements/contact_antispam.html" %}
                         <div class="row">
                             <div class="large-12 columns">
                                 <br />

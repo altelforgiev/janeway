@@ -1,0 +1,88 @@
+{% comment %}
+JAN-32: anti-spam parts of the public contact form.
+Include this inside the <form>, after the captcha field. Themes that render
+the whole form generically pass skip_honeypot=True (the widget hides itself).
+  1. honeypot field (invisible to people, filled in by bots)
+  2. convenience script that strips links while typing/pasting; the server
+     does the same, so this is only a courtesy to the sender.
+{% endcomment %}
+{% if not skip_honeypot %}
+<div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;">
+    <label for="{{ contact_form.website.id_for_label }}">Website (leave this field empty)</label>
+    {{ contact_form.website }}
+</div>
+{% endif %}
+{{ contact_antispam_config|json_script:"contact-antispam-config" }}
+<script>
+(function () {
+    try {
+        var cfgEl = document.getElementById("contact-antispam-config");
+        if (!cfgEl) { return; }
+        var cfg = JSON.parse(cfgEl.textContent);
+        var full = new RegExp(cfg.pattern, "giu");
+        var strong = new RegExp(cfg.strongPattern, "giu");
+        var trailing = ".,;:!?)]}>\"'\u2019\u201d";
+
+        function hostOf(token) {
+            var h = token.replace(/^[a-z]+:\/\//i, "");
+            h = h.split(/[\/?#\\]/)[0];
+            h = h.substring(h.lastIndexOf("@") + 1);
+            h = h.replace(/:\d*$/, "");
+            h = h.replace(/\[\.\]|\(\.\)|\[dot\]|\(dot\)/gi, ".");
+            return h.replace(/^\.+|\.+$/g, "").toLowerCase();
+        }
+        function allowed(token) {
+            var h = hostOf(token);
+            return cfg.allowed.some(function (d) {
+                return h === d || h.slice(-(d.length + 1)) === "." + d;
+            });
+        }
+        function strip(text, re) {
+            re.lastIndex = 0;
+            return text.replace(re, function (token, email, doi) {
+                if (email || doi) { return token; }
+                var core = token, tail = "";
+                while (core.length && trailing.indexOf(core.charAt(core.length - 1)) !== -1) {
+                    tail = core.charAt(core.length - 1) + tail;
+                    core = core.slice(0, -1);
+                }
+                if (!core || allowed(core)) { return token; }
+                return cfg.replacement + tail;
+            });
+        }
+        function bind(field) {
+            if (!field) { return; }
+            // while typing: only unambiguous links (http://, www.), so that
+            // half-typed words are never mangled
+            field.addEventListener("input", function () {
+                var cleaned = strip(field.value, strong);
+                if (cleaned !== field.value) { field.value = cleaned; }
+            });
+            // when leaving the field: everything, including bare domains
+            field.addEventListener("blur", function () {
+                var cleaned = strip(field.value, full);
+                if (cleaned !== field.value) { field.value = cleaned; }
+            });
+            field.addEventListener("paste", function (event) {
+                var data = event.clipboardData && event.clipboardData.getData("text");
+                if (!data || typeof field.setRangeText !== "function") { return; }
+                var cleaned = strip(data, full);
+                if (cleaned === data) { return; }
+                event.preventDefault();
+                field.setRangeText(cleaned, field.selectionStart, field.selectionEnd, "end");
+            });
+        }
+        bind(document.getElementById("id_subject"));
+        bind(document.getElementById("id_body"));
+        var form = document.getElementById("id_body") && document.getElementById("id_body").form;
+        if (form) {
+            form.addEventListener("submit", function () {
+                ["id_subject", "id_body"].forEach(function (id) {
+                    var f = document.getElementById(id);
+                    if (f) { f.value = strip(f.value, full); }
+                });
+            });
+        }
+    } catch (e) { /* convenience only; the server enforces the rules */ }
+})();
+</script>
