@@ -100,3 +100,26 @@
     max-width: none !important;
   }
 }
+
+/* JAN-36: horizontal overflow (page wider than the screen).
+
+   1) Closed search dropdown. #desktop-search-dropdown is a Foundation .dropdown-pane;
+      app.css hides it with visibility:hidden only, and it is position:absolute with a
+      fixed 300px width. It has no left/top until it is first opened, so it sits at its
+      static position (right part of the top bar) and, on 768px, ends at x=789, which
+      widens the scrollable area (the same 21px at 1280px). A hidden element still counts
+      for scroll width. While it is closed, pin it to the right edge of its containing
+      block. Once it is opened (.is-open) Foundation positions it exactly as before.
+   2) /submissions/: admin-entered content blocks may hold a wide table (421px at 390px).
+      The block scrolls horizontally inside itself instead of widening the page. */
+.dropdown-pane#desktop-search-dropdown:not(.is-open) {
+  left: auto;
+  right: 0;
+}
+
+@media screen and (max-width: 63.9375em) {
+  .submission-content-block {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
