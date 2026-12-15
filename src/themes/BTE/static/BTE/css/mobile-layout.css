@@ -1,0 +1,102 @@
+/* JAN-35: mobile / tablet layout, no empty gaps around the sidebar.
+
+   Root cause. Foundation's .sticky is position:absolute, and the sidebar (article
+   "Article Information", issue sidebar, search / CMS / repository asides) and the
+   article mini-bar are <div class="sticky" data-sticky ...> inside a sticky container.
+   Below their breakpoint ("large" = 1024px for the sidebar, "medium" = 640px for the
+   mini-bar) Foundation does not make them sticky, but they stay out of the flow, and
+   JavaScript sets the container to a fixed pixel height.
+   1) On the first load the container is only ~40px tall until window.load, so the
+      sidebar hangs over and under the footer.
+   2) On RELOAD the browser restores the scroll position while Foundation Sticky is
+      initialising; a transient wrong size makes it run _removeSticky(false), which adds
+      "is-at-bottom" and an inline "top" equal to (content height - sidebar height), about
+      4000px. _setSizes() then keeps that top, so the absolutely positioned sidebar is
+      pushed ~4000px down, the document grows by that amount and the page ends in a huge
+      empty area under the footer.
+
+   Fix. Below those breakpoints the sticky blocks are ordinary static blocks, so they
+   follow the main column and end before the footer, and any inline top / height that
+   Foundation wrote is ignored. Desktop (>= 1024px) is not touched. At 640-1023px the
+   mini-bar keeps its normal Foundation behaviour.
+
+   Also trims the stacked vertical paddings and margins left under the last block on
+   narrow screens. Article body text and fonts are not touched. */
+
+@media screen and (max-width: 63.9375em) {
+  .sticky-container:not(.row),
+  [data-sticky-container]:not(.row) {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .sticky[data-sticky-on="large"] {
+    position: static !important;
+    transform: none !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Sidebar blocks: less vertical air (horizontal padding stays: list markers sit in it). */
+  #content .side-info .section,
+  #content .section.side-info {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  #content .side-info {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* Home page: main column, then the sidebar column directly under it. */
+  #content > .row.columns > .large-8.columns {
+    padding-bottom: 0;
+  }
+  #content > .row.columns > .large-4.columns {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  #content > .row.columns > .large-4.columns > .sidebar-box:first-child {
+    margin-top: 0;
+  }
+  .homepage-element-wrapper {
+    margin-bottom: 1.5rem;
+  }
+  .sidebar-box {
+    margin-bottom: 1.5rem;
+  }
+
+  /* Space under the last block and above the footer. */
+  main#main-content > section {
+    padding-bottom: 1.5rem;
+  }
+  main#main-content > .hline + br {
+    display: none;
+  }
+  body footer.main-footer {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Article mini-bar: not sticky below 640px (Foundation "medium"), same problem. */
+@media screen and (max-width: 39.9375em) {
+  .sticky-container.row {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .sticky-container > .mini-bar.sticky {
+    position: static !important;
+    transform: none !important;
+    top: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+}
