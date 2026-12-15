@@ -1,0 +1,107 @@
+/* BTE back-to-top button (JAN-34).
+   Colours are the existing BTE ones: brand red var(--bte-red) (#c8102e, defined in base.html),
+   dark-theme surface/text colours from nav-overlay.css. The red fill rises from the bottom in
+   proportion to scroll progress (--bte-btt-p, set by back-to-top.js).
+   >= 1024px: round floating button, bottom right.
+   < 1024px on article pages: docked to the left of the "Contents" pill (.bte-ac-fab). */
+
+.bte-btt {
+  --bte-btt-red: var(--bte-red, #c8102e);
+  --bte-btt-bg: #ffffff;
+  --bte-btt-arrow: var(--bte-btt-red);      /* arrow over the empty (light) part */
+  --bte-btt-arrow-on: #ffffff;              /* arrow over the red fill */
+  position: fixed;
+  right: 1.25rem;
+  bottom: calc(1.25rem + var(--bte-btt-lift, 0px));
+  z-index: 80;
+  box-sizing: border-box;
+  width: var(--bte-btt-size, 44px);
+  height: var(--bte-btt-size, 44px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--bte-btt-red);
+  border-radius: 50%;
+  background: var(--bte-btt-bg);
+  color: var(--bte-btt-arrow);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0s linear 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bte-btt[hidden] { display: none !important; }
+.bte-btt.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0s;
+}
+.bte-btt:focus-visible { outline: 3px solid #0b5fa5; outline-offset: 3px; }
+
+/* red fill, bottom to top */
+.bte-btt__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bte-btt-p, 0%);
+  background: var(--bte-btt-red);
+}
+.bte-btt__arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* the same arrow in white, shown only over the filled part: readable on both backgrounds */
+.bte-btt__on {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  color: var(--bte-btt-arrow-on);
+  clip-path: inset(calc(100% - var(--bte-btt-p, 0%)) 0 0 0);
+  pointer-events: none;
+}
+
+body.dark-theme .bte-btt {
+  --bte-btt-bg: var(--bte-nav-menu-bg, #1e1e1e);
+  --bte-btt-arrow: var(--bte-nav-menu-fg, #f5f5f5);
+}
+body.dark-theme .bte-btt:focus-visible { outline-color: #8ec9f7; }
+
+/* Docked next to the article "Contents" pill (< 1024px). Position/size are set by the script
+   from the pill's measured size, so the two always line up. */
+.bte-btt.is-docked {
+  right: var(--bte-btt-dock-right, 6rem);
+  bottom: calc(1rem + var(--bte-btt-lift, 0px));
+}
+
+@media (max-width: 639.98px) {
+  .bte-btt { right: 1rem; bottom: calc(1rem + var(--bte-btt-lift, 0px)); }
+  .bte-btt.is-docked { right: var(--bte-btt-dock-right, 6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bte-btt, .bte-btt.is-visible { transition: none; transform: none; }
+}
+@media (forced-colors: active) {
+  .bte-btt { border-color: ButtonText; background: ButtonFace; color: ButtonText; forced-color-adjust: none; }
+  .bte-btt__fill { background: Highlight; }
+  .bte-btt__on { color: HighlightText; }
+}
+@media print { .bte-btt { display: none !important; } }

@@ -1,0 +1,6 @@
+{% load i18n %}{# JAN-34: back-to-top button. Styled by BTE/css/back-to-top.css, driven by BTE/js/back-to-top.js. #}
+<button type="button" class="bte-btt" id="bte-btt" title="{% trans 'Back to top' %}" aria-label="{% trans 'Back to top' %}" hidden>
+    <span class="bte-btt__fill" aria-hidden="true"></span>
+    <svg class="bte-btt__arrow bte-btt__arrow--base" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg>
+    <span class="bte-btt__on" aria-hidden="true"><svg class="bte-btt__arrow" focusable="false" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></svg></span>
+</button>
