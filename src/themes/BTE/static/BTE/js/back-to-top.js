@@ -1,10 +1,14 @@
-/* BTE back-to-top button (JAN-34). No dependencies.
-   - shows after about one screen of scrolling; the red fill follows scroll progress
-   - on < 1024px article pages, where the "Contents" pill (.bte-ac-fab, article-contents.js) exists,
-     the button is docked to the left of that pill and shows/hides together with it
-     (same 160px threshold, hidden while the Contents panel is open)
-   - scroll handling is throttled with requestAnimationFrame
-   - smooth scroll, or instant with prefers-reduced-motion; afterwards focus moves to the top */
+/* BTE back-to-top arrow (JAN-34, redesign). No dependencies.
+   Visibility follows the scroll direction:
+   - hidden near the top (y <= min(viewport height, 400px))
+   - scrolling down: hidden
+   - scrolling up by at least 25px (accumulated): fades / rises into view
+   - within 120px of the bottom of the page: shown
+   While scrolling up the arrow gently lifts and stretches (proportional to the impulse,
+   clamped), relaxing ~200ms after scrolling pauses. Disabled with prefers-reduced-motion.
+   On < 1024px article pages the arrow is placed to the left of the "Contents" pill
+   (.bte-ac-fab) and hidden while the Contents panel is open.
+   Scroll handling is throttled with requestAnimationFrame. */
 (function () {
   'use strict';
 
@@ -13,12 +17,22 @@
 
   var MQ_SMALL = '(max-width: 1023.98px)';
   var MQ_MOTION = '(prefers-reduced-motion: reduce)';
+  var UP_DELTA = 25;      // intentional upward scroll before showing
+  var DOWN_DELTA = 8;     // downward scroll before hiding
+  var BOTTOM_ZONE = 120;  // px from the bottom of the page
+  var IDLE_MS = 200;      // pause after which the arrow relaxes
   var tick = false;
+  var lastY = null;
+  var upAcc = 0, downAcc = 0;
+  var revealed = false;   // shown because of an upward scroll
+  var impulse = 0;
+  var idleTimer = null;
 
   function matches(q) {
     try { return window.matchMedia(q).matches; } catch (e) { return false; }
   }
   function scrollY() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+  function reduced() { return matches(MQ_MOTION); }
 
   function cookieLift() {
     var n = document.querySelector('.bte-cookie-notice');
@@ -30,33 +44,65 @@
     return 0;
   }
 
+  function setMotion(lift, stretch) {
+    btn.style.setProperty('--bte-btt-dy', (-lift).toFixed(2) + 'px');
+    btn.style.setProperty('--bte-btt-sy', (1 + stretch).toFixed(3));
+    btn.style.setProperty('--bte-btt-sx', (1 - stretch * 0.5).toFixed(3));
+  }
+  function relax() {
+    impulse = 0;
+    setMotion(0, 0);
+  }
+  function deform(up) {
+    if (reduced()) { return; }
+    impulse = Math.min(1, impulse * 0.6 + up / 60);
+    setMotion(4 * impulse, 0.12 * impulse);   // max 4px lift, 12% stretch
+    if (idleTimer) { window.clearTimeout(idleTimer); }
+    idleTimer = window.setTimeout(relax, IDLE_MS);
+  }
+
   function update() {
     tick = false;
-    var y = scrollY();
+    var y = Math.max(0, scrollY());
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    var max = Math.max(0, (document.documentElement.scrollHeight || 0) - vh);
-    var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    var docH = Math.max(document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var max = Math.max(0, docH - vh);
+    var delta = lastY === null ? 0 : y - lastY;
+    lastY = y;
+
+    if (delta > 0) {
+      downAcc += delta;
+      upAcc = 0;
+      if (downAcc >= DOWN_DELTA) { revealed = false; }
+    } else if (delta < 0) {
+      upAcc += -delta;
+      downAcc = 0;
+      if (upAcc >= UP_DELTA) { revealed = true; }
+      deform(-delta);
+    }
+
+    var nearTop = y <= Math.min(vh, 400);
+    var nearBottom = max > 0 && (max - y) <= BOTTOM_ZONE;
+    if (nearTop) { revealed = false; }
+    var show = !nearTop && (revealed || nearBottom);
 
     // dock next to the Contents pill when it exists (created later by article-contents.js)
     var pill = document.querySelector('.bte-ac-fab');
-    var docked = !!pill && !pill.hidden && matches(MQ_SMALL) && pill.offsetWidth > 0;
-    var show;
+    var docked = !!pill && !pill.hidden && matches(MQ_SMALL) && pill.getBoundingClientRect().width > 0;
     if (docked) {
       var pr = pill.getBoundingClientRect();
-      btn.style.setProperty('--bte-btt-size', pr.height + 'px');
       btn.style.setProperty('--bte-btt-dock-right', (window.innerWidth - pr.right + pr.width + 8) + 'px');
-      // same rule as the pill itself (article-contents.js): after 160px, hidden while the panel is open
-      show = y > 160 && pill.getAttribute('aria-expanded') !== 'true';
+      if (pill.getAttribute('aria-expanded') === 'true') { show = false; }
+      // the pill itself appears only after 160px; keep the pair together
+      if (y <= 160) { show = false; }
     } else {
-      btn.style.removeProperty('--bte-btt-size');
       btn.style.removeProperty('--bte-btt-dock-right');
-      show = y > vh;
     }
     btn.classList.toggle('is-docked', docked);
     btn.style.setProperty('--bte-btt-lift', cookieLift() + 'px');
-    btn.style.setProperty('--bte-btt-p', (p * 100).toFixed(1) + '%');
     btn.hidden = false;
     btn.classList.toggle('is-visible', show);
+    if (!show) { relax(); }
   }
 
   function schedule() {
@@ -77,15 +123,15 @@
 
   btn.addEventListener('click', function (ev) {
     var keyboard = ev.detail === 0;
-    var reduced = matches(MQ_MOTION);
+    var instant = reduced();
+    revealed = false;
     try {
-      window.scrollTo({ top: 0, left: 0, behavior: reduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, left: 0, behavior: instant ? 'auto' : 'smooth' });
     } catch (e) {
       window.scrollTo(0, 0);
-      reduced = true;
+      instant = true;
     }
-    if (reduced) { focusTop(keyboard); return; }
-    // wait for the smooth scroll to finish (or give up after 1.5 s), then move focus
+    if (instant) { focusTop(keyboard); return; }
     var t0 = Date.now();
     (function wait() {
       if (scrollY() <= 0 || Date.now() - t0 > 1500) { focusTop(keyboard); return; }
@@ -97,7 +143,6 @@
   window.addEventListener('resize', schedule);
   window.addEventListener('load', schedule);
   document.addEventListener('DOMContentLoaded', function () { window.setTimeout(schedule, 0); });
-  // the Contents pill and the cookie notice change on clicks (opening the panel, accepting cookies)
   document.addEventListener('click', function () { window.setTimeout(schedule, 350); });
   schedule();
 })();
