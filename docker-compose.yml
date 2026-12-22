@@ -39,6 +39,7 @@ services:
     command: "janeway-${DB_VENDOR}:${DB_PORT}"
 
   janeway-web:
+    hostname: janeway.btejournal.kz
     build:
       context: .
       dockerfile: dockerfiles/Dockerfile
