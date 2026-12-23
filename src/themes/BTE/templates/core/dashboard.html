@@ -1,5 +1,6 @@
 {% extends "core/base.html" %}
 {% load i18n %}
+{% load roles %}
 
 {% block title %}{% trans "Dashboard" %}{% endblock title %}
 
@@ -81,6 +82,29 @@
         <hr aria-hidden="true" />
         {% endif %}
 
+        {% if is_reviewer %}
+        <div class="dashboard-section">
+            <h4>{% trans "Reviewer Tasks" %}</h4>
+            <div class="row text-center">
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_count }}</div>
+                    <div class="stat-label">{% trans "Review Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_accepted_count }}</div>
+                    <div class="stat-label">{% trans "Accepted Reviews" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_completed_count }}</div>
+                    <div class="stat-label">{% trans "Completed Reviews" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'review_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
         <div class="dashboard-section">
             <h4>{% trans "Quick Actions" %}</h4>
             <div class="button-group">
@@ -93,7 +117,7 @@
         <div class="dashboard-section">
             <h4>{% trans "Account Info" %}</h4>
             <p><strong>{% trans "Role" %}:</strong>
-                {% if is_editor %}{% trans "Editor" %}{% elif is_author %}{% trans "Author" %}{% else %}{% trans "User" %}{% endif %}
+                {% user_roles request.journal request.user as account_roles %}{% for account_role in account_roles %}{% trans account_role.role.name %}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "User" %}{% endfor %}
             </p>
             <p><strong>{% trans "Email" %}:</strong> {{ request.user.email }}</p>
         </div>

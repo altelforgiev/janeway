@@ -9748,3 +9748,55 @@ msgstr "Толығырақ — Құпиялылық саясатында."
 #: themes/BTE/templates/elements/cookie_notice.html
 msgid "Got it"
 msgstr "Түсінікті"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Reviewer Tasks"
+msgstr "Рецензент тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Review Requests"
+msgstr "Рецензиялау сұраулары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Accepted Reviews"
+msgstr "Қабылданған рецензиялар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Completed Reviews"
+msgstr "Аяқталған рецензиялар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Requests"
+msgstr "Сұрауларды қарау"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyeditor"
+msgstr "Әдеби редактор"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Journal Manager"
+msgstr "Журнал менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Manager"
+msgstr "Өндіріс менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Manager"
+msgstr "Корректура менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreader"
+msgstr "Корректор"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Reader"
+msgstr "Оқырман"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Section Editor"
+msgstr "Бөлім редакторы"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetter"
+msgstr "Беттеуші"
