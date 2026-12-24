@@ -1168,6 +1168,7 @@
                     <li>
                         <form method="POST" action="{% url 'search' %}">
                             {% csrf_token %}
+                            <input type="hidden" name="sort" value="title">
                             <div class="input-group" style="margin-bottom: 0;">
                                 <label for="article_search" class="sr-only">{% trans 'Search' %}</label>
                                 <span class="input-group-label"><i aria-hidden="true" class="fa fa-search"></i></span>
@@ -1246,6 +1247,7 @@
                 <div class="dropdown-pane bottom" id="desktop-search-dropdown" data-dropdown data-auto-focus="true" data-close-on-click="true" style="width: 300px; padding: 1rem; border: 1px solid var(--border-light); border-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 105;">
                     <form method="POST" action="{% url 'search' %}">
                         {% csrf_token %}
+                        <input type="hidden" name="sort" value="title">
                         <div class="input-group" style="margin-bottom: 0;">
                             <label for="desktop_article_search" class="sr-only">{% trans 'Search' %}</label>
                             <input id="desktop_article_search" class="input-group-field" type="search" name="article_search" placeholder="{% trans 'Search' %}" style="margin-bottom: 0;">
