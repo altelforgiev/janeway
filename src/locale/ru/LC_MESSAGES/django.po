@@ -9894,3 +9894,87 @@ msgstr "Редактор раздела"
 #: themes/BTE/templates/core/dashboard.html
 msgid "Typesetter"
 msgstr "Верстальщик"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyeditor Tasks"
+msgstr "Задачи корректора"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyedit Requests"
+msgstr "Запросы на редактуру"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Accepted Requests"
+msgstr "Принятые запросы"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Completed Requests"
+msgstr "Завершённые запросы"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Tasks"
+msgstr "Задачи производства"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Requests"
+msgstr "Запросы на производство"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Articles in Production"
+msgstr "Статьи в производстве"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreader Tasks"
+msgstr "Задачи корректора вёрстки"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Requests"
+msgstr "Запросы на корректуру"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Corrections"
+msgstr "Правки корректуры"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetting"
+msgstr "Вёрстка"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Articles in Typesetting"
+msgstr "Статьи на вёрстке"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetting Tasks"
+msgstr "Задачи вёрстки"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreading Tasks"
+msgstr "Задачи корректуры вёрстки"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Articles in Typesetting"
+msgstr "Посмотреть статьи на вёрстке"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Typesetting Tasks"
+msgstr "Посмотреть задачи вёрстки"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Proofreading Tasks"
+msgstr "Посмотреть задачи корректуры"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "ID"
+msgstr "ID"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Submitted"
+msgstr "Подано"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Current Stage"
+msgstr "Текущий этап"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "No Articles Assigned"
+msgstr "Назначенных статей нет"
