@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bte_cover_credit 1.0\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Issue"
+msgstr "Шығарылым"
+
+msgid "Source URL"
+msgstr "Дереккөз сілтемесі"
+
+msgid "Link to the photo source page. The info icon is shown on the cover only when this field is filled in."
+msgstr "Фото дереккөзі бетіне сілтеме. Мұқабадағы ақпарат белгішесі осы өріс толтырылғанда ғана көрсетіледі."
+
+msgid "Photo author"
+msgstr "Фото авторы"
+
+msgid "Source name"
+msgstr "Дереккөз"
+
+msgid "For example: Unsplash"
+msgstr "Мысалы: Unsplash"
+
+msgid "License"
+msgstr "Лицензия"
+
+msgid "Note"
+msgstr "Ескертпе"
+
+msgid "Internal note, not shown on the site."
+msgstr "Қызметтік ескертпе, сайтта көрсетілмейді."
+
+msgid "Issue cover credit"
+msgstr "Шығарылым мұқабасы фотосы туралы мәлімет"
+
+msgid "Issue cover credits"
+msgstr "Шығарылым мұқабаларының фотосы туралы мәлімет"
+
+msgid "Cover photo: %(credit)s"
+msgstr "Мұқаба фотосы: %(credit)s"
+
+msgid "Cover photo source"
+msgstr "Мұқаба фотосының дереккөзі"
+
+msgid "Enter a full link starting with http:// or https://."
+msgstr "http:// немесе https:// деп басталатын толық сілтемені енгізіңіз."
+
+msgid "Cover photo credit saved for %(issue)s."
+msgstr "Мұқаба фотосы туралы мәлімет сақталды: %(issue)s."
+
+msgid "Cover Photo Credits"
+msgstr "Шығарылым мұқабаларының фотосы"
+
+msgid "Plugins"
+msgstr "Плагиндер"
+
+msgid "Cover photo credits by issue"
+msgstr "Шығарылымдар бойынша мұқаба фотосы"
+
+msgid "Go back"
+msgstr "Артқа"
+
+msgid "The info icon on the issue cover links to the photo source page. The icon is shown only when the source URL is filled in."
+msgstr "Шығарылым мұқабасындағы ақпарат белгішесі фото дереккөзі бетіне апарады. Белгіше дереккөз сілтемесі толтырылғанда ғана көрсетіледі."
+
+msgid "View issue"
+msgstr "Шығарылымды ашу"
+
+msgid "Icon is shown"
+msgstr "Белгіше көрсетіледі"
+
+msgid "Icon is hidden"
+msgstr "Белгіше жасырылған"
+
+msgid "This journal has no issues yet."
+msgstr "Журналда әзірге шығарылымдар жоқ."
