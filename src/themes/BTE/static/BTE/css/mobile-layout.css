@@ -123,3 +123,61 @@
     overflow-x: auto;
   }
 }
+
+/* JAN-43: wide formulas scroll inside their own box on mobile and tablet screens. */
+@media screen and (max-width: 63.9375em) {
+  #main_article .formula,
+  #main_article p.disp-formula {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #main_article .MJXc-display,
+  #main_article p.disp-formula > .mathml > .mjx-chtml {
+    --bte-formula-bg: #fdfdfd;
+    --bte-formula-shadow: rgba(0, 0, 0, .22);
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 8px 0;
+    /* Edge shadows remain visible only on a side with more content to scroll to. */
+    background:
+      linear-gradient(to right, var(--bte-formula-bg) 30%, transparent) left center / 30px 100% no-repeat local,
+      linear-gradient(to left, var(--bte-formula-bg) 30%, transparent) right center / 30px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, var(--bte-formula-shadow), transparent) left center / 12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--bte-formula-shadow), transparent) right center / 12px 100% no-repeat scroll;
+  }
+
+  #main_article .MJXc-display {
+    margin-top: calc(1em - 8px);
+    margin-bottom: calc(1em - 8px);
+  }
+
+  body.dark-theme #main_article .MJXc-display,
+  body.dark-theme #main_article p.disp-formula > .mathml > .mjx-chtml {
+    --bte-formula-bg: #121212;
+    --bte-formula-shadow: rgba(255, 255, 255, .22);
+  }
+
+  /* Table cells have their own striped backgrounds. */
+  #main_article td .MJXc-display,
+  #main_article th .MJXc-display,
+  #main_article td p.disp-formula > .mathml > .mjx-chtml,
+  #main_article th p.disp-formula > .mathml > .mjx-chtml {
+    background: none;
+  }
+
+  /* Formula tables already receive a .table-scroll wrapper from article_tables.js. */
+  #main_article .table-scroll:has(.disp-formula, .MJXc-display) {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
