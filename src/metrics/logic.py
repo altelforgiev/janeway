@@ -15,7 +15,7 @@ from django.db import transaction, OperationalError
 from django.utils import timezone
 from django.conf import settings
 
-from metrics import models
+from metrics import bot_filter, models
 from utils import shared
 from utils.decorators import retry
 from utils.function_cache import cache
@@ -254,6 +254,11 @@ def store_article_access(request, article, access_type, galley_type=None):
         user_agent = None
 
     ip = shared.get_ip_address(request)
+
+    # JAN-28: do not record crawlers, crawler networks and our own checks.
+    if bot_filter.classify(ip, request.META.get("HTTP_USER_AGENT")):
+        return None
+
     iso_country_code = get_iso_country_code(ip)
     country = iso_to_country_object(iso_country_code)
     counter_tracking_id = request.session.get("counter_tracking")

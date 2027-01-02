@@ -1,0 +1,11 @@
+[Unit]
+Description=BTE GeoIP update (MaxMind GeoLite2 + Tor/VPN lists)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bte-geoip-update.sh
+Nice=10
+TimeoutStartSec=900
+# the secrets file is read by the script itself

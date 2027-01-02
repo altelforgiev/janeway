@@ -38,7 +38,7 @@ from core import (
     views as core_views,
 )
 from identifiers import models as id_models
-from journal import logic, models, issue_forms, forms, decorators
+from journal import contact_antispam, logic, models, issue_forms, forms, decorators
 from journal.logic import get_best_galley
 from metrics.logic import store_article_access
 from review import forms as review_forms, models as review_models
@@ -2094,13 +2094,32 @@ def contact(request):
 
     if request.POST:
         contact_form = forms.ContactForm(request.POST, contacts=contacts)
+        client_ip = shared.get_ip_address(request)
 
-        if contact_form.is_valid():
+        if contact_form.honeypot_filled:
+            # Bot: pretend everything went fine, save and send nothing.
+            logger.info("Contact form honeypot triggered, message dropped (ip=%s)", client_ip)
+            messages.add_message(
+                request,
+                messages.SUCCESS,
+                _("Your message has been sent."),
+            )
+            return redirect(reverse("contact"))
+
+        if contact_form.is_valid() and contact_antispam.is_rate_limited(client_ip):
+            logger.info("Contact form rate limit hit (ip=%s)", client_ip)
+            contact_form.add_error(
+                None,
+                _("Too many messages have been sent from your address. "
+                  "Please try again later."),
+            )
+        elif contact_form.is_valid():
             new_contact = contact_form.save(commit=False)
-            new_contact.client_ip = shared.get_ip_address(request)
+            new_contact.client_ip = client_ip
             new_contact.content_type = request.model_content_type
             new_contact.object_ic = request.site_type.pk
             new_contact.save()
+            contact_antispam.register_submission(client_ip)
 
             logic.send_contact_message(new_contact, request)
             messages.add_message(
@@ -2119,6 +2138,7 @@ def contact(request):
     context = {
         "contact_form": contact_form,
         "contacts": contacts,
+        "contact_antispam_config": contact_antispam.js_config(),
     }
 
     return render(request, template, context)

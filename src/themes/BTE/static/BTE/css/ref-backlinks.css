@@ -1,0 +1,98 @@
+/* Reference back-links: pill buttons with an up arrow.
+   Complements common/js/reversable-links.js without changing article body text or fonts. */
+
+#reflist .back-links-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+  margin: 0 0 0 0.45rem;
+  padding: 0;
+  list-style: none;
+  vertical-align: middle;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#reflist .back-links-list li {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+#reflist .back-links-list li:not(:last-child)::after {
+  content: none;
+}
+
+#reflist a.section-link.ref-backlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background-color: var(--bte-blue, #003d71);
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-family: "Montserrat", "Proxima Nova", Helvetica, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  vertical-align: middle;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#reflist a.section-link.ref-backlink::before {
+  content: "\2191";
+  speak: never;
+}
+
+#reflist a.section-link.ref-backlink[data-backlink-index]::before {
+  content: "\2191" attr(data-backlink-index);
+}
+
+#reflist a.section-link.ref-backlink:hover,
+#reflist a.section-link.ref-backlink:focus {
+  background-color: var(--bte-red, #c8102e);
+  color: #ffffff !important;
+}
+
+#reflist a.section-link.ref-backlink:focus-visible {
+  outline: 2px solid var(--bte-gold, #ffcc00);
+  outline-offset: 2px;
+}
+
+body.dark-theme #reflist a.section-link.ref-backlink {
+  background-color: #1a5a96;
+  color: #ffffff !important;
+}
+
+body.dark-theme #reflist a.section-link.ref-backlink:hover,
+body.dark-theme #reflist a.section-link.ref-backlink:focus {
+  background-color: var(--bte-red, #c8102e);
+}
+
+@media (max-width: 640px) {
+  #reflist > ul > li > ol.back-links-list {
+    display: flex;
+    margin: 0.2rem 0 0;
+  }
+
+  #reflist a.section-link.ref-backlink {
+    min-width: 1.85rem;
+    height: 1.85rem;
+    padding: 0 0.4rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media print {
+  #reflist .back-links-list {
+    display: none !important;
+  }
+}

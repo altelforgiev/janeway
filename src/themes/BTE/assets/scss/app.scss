@@ -1299,7 +1299,8 @@ button.list-group-item-danger.active:focus {
 
 .article-table {
   display: block;
-  overflow-x: scroll;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .article-table thead tr {
@@ -1371,7 +1372,21 @@ button.list-group-item-danger.active:focus {
 }
 
 .table-wrap {
-  overflow-x: scroll;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* JAN-47: a wrapped article table scrolls only through its .table-scroll
+   wrapper, and only horizontally when the table is wider than the wrapper. */
+#main_article .table-scroll > table.article-table {
+  overflow: visible;
+}
+#main_article .table-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+#main_article .table-wrap:has(.table-scroll > table) {
+  overflow: visible;
 }
 
 .no-margin-left {

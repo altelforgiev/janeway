@@ -1,0 +1,80 @@
+{% extends "admin/core/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Cover Photo Credits" %}{% endblock title %}
+{% block title-section %}{% trans "Cover Photo Credits" %}{% endblock %}
+
+{% block breadcrumbs %}
+    {{ block.super }}
+    <li><a href="{% url 'core_manager_index' %}">{% trans "Manager" %}</a></li>
+    <li><a href="{% url 'core_plugin_list' %}">{% trans "Plugins" %}</a></li>
+    <li>{% trans "Cover Photo Credits" %}</li>
+{% endblock %}
+
+{% block body %}
+    <div class="large-12 columns">
+        <div class="box">
+            <div class="title-area">
+                <h2>{% trans "Cover photo credits by issue" %}</h2>
+                <a href="{% url 'core_plugin_list' %}" class="button">{% trans "Go back" %}</a>
+            </div>
+            <div class="content">
+                <p>{% trans "The info icon on the issue cover links to the photo source page. The icon is shown only when the source URL is filled in." %}</p>
+                {% for row in rows %}
+                    <fieldset class="bte-cover-credit-issue" style="border:1px solid #ddd;padding:1rem;margin-bottom:1.5rem;">
+                        <legend>
+                            <strong>{{ row.issue.display_title }}</strong>
+                            <small>(ID {{ row.issue.pk }}{% if row.issue.date %}, {{ row.issue.date|date:"Y-m-d" }}{% endif %})</small>
+                            &nbsp;<a href="{% url 'journal_issue' row.issue.pk %}" target="_blank" rel="noopener">{% trans "View issue" %}</a>
+                        </legend>
+                        <form method="post" action="{% url 'bte_cover_credit_manager' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="issue_id" value="{{ row.issue.pk }}">
+                            {{ row.form.non_field_errors }}
+                            <div class="row">
+                                <div class="large-6 columns">
+                                    {{ row.form.source_url.label_tag }}
+                                    {{ row.form.source_url }}
+                                    {{ row.form.source_url.errors }}
+                                    <p class="help-text"><small>{{ row.form.source_url.help_text }}</small></p>
+                                </div>
+                                <div class="large-3 columns">
+                                    {{ row.form.author.label_tag }}
+                                    {{ row.form.author }}
+                                    {{ row.form.author.errors }}
+                                </div>
+                                <div class="large-3 columns">
+                                    {{ row.form.source_name.label_tag }}
+                                    {{ row.form.source_name }}
+                                    {{ row.form.source_name.errors }}
+                                    <p class="help-text"><small>{{ row.form.source_name.help_text }}</small></p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="large-6 columns">
+                                    {{ row.form.license.label_tag }}
+                                    {{ row.form.license }}
+                                    {{ row.form.license.errors }}
+                                </div>
+                                <div class="large-6 columns">
+                                    {{ row.form.note.label_tag }}
+                                    {{ row.form.note }}
+                                    {{ row.form.note.errors }}
+                                    <p class="help-text"><small>{{ row.form.note.help_text }}</small></p>
+                                </div>
+                            </div>
+                            <button type="submit" class="button">{% trans "Save" %}</button>
+                            {% if row.credit.source_url %}
+                                <span>{% trans "Icon is shown" %}</span>
+                            {% else %}
+                                <span>{% trans "Icon is hidden" %}</span>
+                            {% endif %}
+                        </form>
+                    </fieldset>
+                {% empty %}
+                    <p>{% trans "This journal has no issues yet." %}</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock body %}

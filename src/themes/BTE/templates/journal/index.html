@@ -2,6 +2,10 @@
 {% load i18n static %}
 {% get_current_language as CURRENT_LANGUAGE %}
 
+{% block head %}
+{% if journal_settings.general.display_reader_geography_map %}<link rel="stylesheet" href="{% static 'BTE/css/geo-map-ui.css' %}?v=1">{% endif %}
+{% endblock head %}
+
 {% block body %}
 <section id="content">
 
@@ -281,8 +285,8 @@
     }
 
     .map-period-tabs {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        display: flex;
+        flex-wrap: wrap;
         gap: 2px;
         margin-top: 5px;
         padding-top: 4px;
@@ -349,7 +353,7 @@
         {# Render Map at the Bottom (Manager -> Settings -> Custom Settings: display_reader_geography_map) #}
         {% if journal_settings.general.display_reader_geography_map %}
         <div class="homepage-element-wrapper">
-            <div class="map-widget">
+            <div class="map-widget map-geo">
                 <h2 id="map-heading" style="font-family: 'Proxima Nova', Montserrat, Helvetica, Roboto, Arial, sans-serif; line-height: 1.4; font-size: 1rem; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid rgba(200, 16, 46, 0.4); padding-bottom: 0.5rem; margin-top: 0; margin-bottom: 1.2rem; letter-spacing: 0.05em; display: flex; align-items: center; text-align: left;">
                     <span class="material-symbols-outlined" style="margin-right: 10px; font-size: 1.4rem; color: currentcolor;">explore</span>
                     {% trans 'Geography of our readers' %}
@@ -360,7 +364,7 @@
                     <i class="fa fa-hand-pointer-o"></i> {% trans 'Swipe to rotate the globe' %}
                 </p>
 
-                <div id="journal-world-map">
+                <div id="journal-world-map" data-lang="{{ CURRENT_LANGUAGE|default:'en' }}">
                     {# Compact Bottom-Left Date Filter + Top-5 Countries HUD #}
                     <div id="map-hud-overlay" class="map-hud-overlay">
                         <div class="map-top-title">
@@ -373,14 +377,12 @@
                         <ul id="map-top-countries-list" class="map-top-list" aria-live="polite">
                             <li class="map-top-item map-top-empty">&hellip;</li>
                         </ul>
-                        <div class="map-period-tabs" role="group" aria-label="{% trans 'Period filter' %}">
-                            <button type="button" class="map-period-btn" data-period="7d" aria-pressed="false">{% trans '7d' %}</button>
-                            <button type="button" class="map-period-btn" data-period="30d" aria-pressed="false">{% trans '30d' %}</button>
-                            <button type="button" class="map-period-btn" data-period="365d" aria-pressed="false">{% trans '1y' %}</button>
-                            <button type="button" class="map-period-btn active" data-period="all" aria-pressed="true">{% trans 'All' context 'map period' %}</button>
-                        </div>
+                        <div class="map-period-tabs" id="map-year-tabs" role="group" aria-label="{% trans 'Period filter' %}"></div>
                     </div>
                 </div>
+                <p id="map-method" class="map-method" aria-live="polite"></p>
+                {# Editors only: the server sends the extra data only to editors, this block is just its container #}
+                <section id="map-staff-panel" class="map-staff" hidden aria-label="{% trans 'Extended analytics' %}"></section>
             </div>
         </div>
         {% endif %}
@@ -413,6 +415,7 @@
 {% if journal_settings.general.display_reader_geography_map %}
 {# Hybrid Map Script: Equal Earth for Desktop, Smooth 110m Orthographic Globe with Heatmap for Mobile, Period Filter & Top-5 HUD #}
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="{% static 'BTE/js/geo-map-ui.js' %}?v=1"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     const container = document.getElementById("journal-world-map");
@@ -604,14 +607,15 @@ document.addEventListener("DOMContentLoaded", function() {
         if (e.key === "Escape" && selectedCode && mapResetView) mapResetView();
     });
 
-    const fetchPeriod = period => fetch(`/api/map-data/?period=${encodeURIComponent(period)}`)
+    {# Data comes from the bte_geo plugin; the server decides what this user may see (public: countries only) #}
+    const fetchGeo = params => fetch(`/plugins/bte-geo/api/?${new URLSearchParams(params).toString()}`, { credentials: "same-origin" })
         .then(r => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.json();
         });
 
     Promise.all([
-        fetchPeriod("all"),
+        fetchGeo({ year: "all" }),
         d3.json(geoJsonUrl)
     ]).then(([initialStatData, geoData]) => {
         geoData.features.forEach(f => {
@@ -716,33 +720,27 @@ document.addEventListener("DOMContentLoaded", function() {
                 mapResetView();   {# selected country has no readers in this period #}
             }
             renderTopCountriesHUD(currentCountryData);
+            {# Total includes countries merged into "Other" on the public view #}
+            const totalLineEl = document.getElementById("map-total-readers");
+            if (totalLineEl && statData && statData.total) totalLineEl.textContent = `${mapTranslations.readers}: ${statData.total}`;
         };
 
         applyStatData(initialStatData);
 
-        {# Period filter buttons; only the latest request is applied #}
-        const periodButtons = document.querySelectorAll(".map-period-btn");
-        let periodRequestId = 0;
-        periodButtons.forEach(btn => {
-            btn.addEventListener("click", function() {
-                const selectedPeriod = this.getAttribute("data-period");
-                if (!selectedPeriod || this.classList.contains("active")) return;
-
-                periodButtons.forEach(b => {
-                    b.classList.remove("active");
-                    b.setAttribute("aria-pressed", "false");
+        {# Year / editor filters live in geo-map-ui.js; only the latest request is applied #}
+        let geoRequestId = 0;
+        window.BTEGeoMap = {
+            load: params => {
+                const requestId = ++geoRequestId;
+                return fetchGeo(params).then(newData => {
+                    if (requestId !== geoRequestId) return;
+                    applyStatData(newData);
+                    document.dispatchEvent(new CustomEvent("bte-geo:data", { detail: newData }));
                 });
-                this.classList.add("active");
-                this.setAttribute("aria-pressed", "true");
-
-                const requestId = ++periodRequestId;
-                fetchPeriod(selectedPeriod)
-                    .then(newData => {
-                        if (requestId === periodRequestId) applyStatData(newData);
-                    })
-                    .catch(err => console.error("Period filter error:", err));
-            });
-        });
+            },
+            selected: () => selectedCode
+        };
+        document.dispatchEvent(new CustomEvent("bte-geo:ready", { detail: { initial: initialStatData } }));
 
         {# Country focus helpers: largest polygon avoids overseas territories skewing bounds #}
         const featureByCode = {};
@@ -771,6 +769,7 @@ document.addEventListener("DOMContentLoaded", function() {
             }
             const resetBtnEl = document.getElementById("map-reset-btn");
             if (resetBtnEl) resetBtnEl.hidden = !code;
+            document.dispatchEvent(new CustomEvent("bte-geo:country", { detail: code }));
             document.querySelectorAll("#map-top-countries-list li[data-code]").forEach(li => {
                 const on = li.dataset.code === code;
                 li.classList.toggle("is-selected", on);

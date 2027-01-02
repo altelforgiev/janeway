@@ -69,7 +69,7 @@ from press import forms as press_forms
 from utils import models as util_models, setting_handler, orcid
 from utils.logger import get_logger
 from utils.decorators import GET_language_override
-from utils.shared import language_override_redirect, clear_cache
+from utils.shared import language_override_redirect, clear_cache, get_ip_address
 from repository import models as rm
 from events import logic as events_logic
 
@@ -83,12 +83,13 @@ def user_login(request):
     :return: HttpResponse
     """
     next_url = request.GET.get("next", "")
+    username = request.POST.get("user_name", "")
     if request.user.is_authenticated:
         messages.info(request, "You are already logged in.")
         return redirect(request.site_type.auth_success_url(next_url=next_url))
 
     else:
-        bad_logins = logic.check_for_bad_login_attempts(request)
+        bad_logins = logic.check_for_bad_login_attempts(request, username)
 
     if bad_logins >= 10:
         messages.info(
@@ -112,7 +113,7 @@ def user_login(request):
             if user is not None:
                 login(request, user)
                 messages.info(request, "Login successful.")
-                logic.clear_bad_login_attempts(request)
+                logic.clear_bad_login_attempts(request, username)
 
                 orcid_token = request.POST.get("orcid_token", None)
                 if orcid_token:
@@ -161,7 +162,7 @@ def user_login(request):
                         actor=None,
                         request=request,
                     )
-                    logic.add_failed_login_attempt(request)
+                    logic.add_failed_login_attempt(request, username)
 
     context = {
         "form": form,
@@ -373,7 +374,7 @@ def reset_password(request, token):
             password = form.cleaned_data["password_2"]
             reset_token.account.set_password(password)
             reset_token.account.is_active = True
-            logic.clear_bad_login_attempts(request)
+            logic.clear_bad_login_attempts(request, reset_token.account.email)
             reset_token.account.save()
             reset_token.expired = True
             reset_token.save()
@@ -3432,17 +3433,6 @@ def get_geoip_dir():
     return geoip_dir
 
 
-def get_client_ip(request):
-    """Получает реальный IP пользователя за Nginx/Docker"""
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded_for:
-        return x_forwarded_for.split(',')[0].strip()
-    x_real_ip = request.META.get('HTTP_X_REAL_IP')
-    if x_real_ip:
-        return x_real_ip.strip()
-    return request.META.get('REMOTE_ADDR', '').strip()
-
-
 def _download_and_replace_files(geoip_dir, files_to_update):
     """Фоновое скачивание и атомарная замена устаревших баз"""
     if not _geoip_update_lock.acquire(blocking=False):
@@ -3597,6 +3587,61 @@ def check_anonymous_ip(ip, asn_org, geoip_dir):
     }
 
 
+# Files under src/metrics/map_stats*.json* hold visitor IPs; keep them 0640.
+MAP_STATS_FILE_MODE = 0o640
+
+
+def _chmod_map_stats_file(path):
+    """Set mode 0640 without changing the owner."""
+    os.chmod(path, MAP_STATS_FILE_MODE)
+
+
+def _atomic_write_map_stats(path, text):
+    """Replace path via a temp file so the result is always mode 0640.
+
+    Owner of an existing target is copied onto the temp file before the rename.
+    chmod is applied both before and after the replace: os.open is umask-sensitive,
+    and a cross-filesystem shutil.move may not keep the temp file's mode.
+    """
+    temp_file = path + ".tmp"
+    fd = os.open(temp_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, MAP_STATS_FILE_MODE)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        _chmod_map_stats_file(temp_file)
+        if os.path.exists(path):
+            st = os.stat(path)
+            try:
+                os.chown(temp_file, st.st_uid, st.st_gid)
+            except (AttributeError, OSError):
+                pass
+        shutil.move(temp_file, path)
+        _chmod_map_stats_file(path)
+    except Exception:
+        try:
+            os.unlink(temp_file)
+        except OSError:
+            pass
+        raise
+
+
+def _append_map_stats(path, text):
+    """Append to a map_stats file, creating it with mode 0640 if needed."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    fd = os.open(path, flags, MAP_STATS_FILE_MODE)
+    try:
+        _chmod_map_stats_file(path)
+    except Exception:
+        os.close(fd)
+        raise
+    with os.fdopen(fd, 'a', encoding='utf-8') as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+
+
 def _migrate_legacy_archive_if_needed(legacy_json_path, jsonl_path):
     """Однократно переносит старые записи из map_stats_archive.json в новый map_stats_archive.jsonl"""
     if os.path.exists(legacy_json_path) and not os.path.exists(jsonl_path):
@@ -3604,9 +3649,8 @@ def _migrate_legacy_archive_if_needed(legacy_json_path, jsonl_path):
             with open(legacy_json_path, 'r', encoding='utf-8') as f:
                 old_records = json.load(f)
             if isinstance(old_records, list) and old_records:
-                with open(jsonl_path, 'a', encoding='utf-8') as out:
-                    for entry in old_records:
-                        out.write(json.dumps(entry, ensure_ascii=False) + '\n')
+                lines = ''.join(json.dumps(entry, ensure_ascii=False) + '\n' for entry in old_records)
+                _append_map_stats(jsonl_path, lines)
         except Exception:
             pass
 
@@ -3737,7 +3781,16 @@ def _aggregate_all_time(stats_file):
 
 
 def map_analytics_api(request):
-    """API для карты D3.js: страны и города за период ?period=7d|30d|365d|all (по умолчанию all)"""
+    """Устарел (JAN-20): данные карты теперь отдаёт плагин bte_geo (/plugins/bte-geo/api/)
+    с правами и порогом малых чисел. Старый публичный ответ содержал города, поэтому отключён."""
+    return JsonResponse(
+        {"error": "moved", "detail": "Use /plugins/bte-geo/api/"},
+        status=410,
+    )
+
+
+def _map_analytics_api_legacy(request):
+    """Прежняя реализация (не подключена к URL): период ?period=7d|30d|365d|all"""
     period = request.GET.get('period', 'all')
     if period not in MAP_PERIODS:
         period = 'all'
@@ -3761,8 +3814,67 @@ def map_analytics_api(request):
     return response
 
 
+# JAN-22: /api/record-view/ принимает только запросы со страниц сайта (Referer/Origin)
+# и пишет не больше одной записи на IP + страницу за RECORD_VIEW_DEDUP_SECONDS.
+RECORD_VIEW_SITE_HOSTS = ("btejournal.kz", "www.btejournal.kz")
+RECORD_VIEW_DEDUP_SECONDS = 600
+
+
+def _record_view_allowed_hosts(request):
+    hosts = set(RECORD_VIEW_SITE_HOSTS)
+    hosts.update(h.lower() for h in getattr(settings, "ALLOWED_HOSTS", []) if h and h != "*")
+    try:
+        hosts.add(request.get_host().split(":")[0].lower())
+    except Exception:
+        pass
+    hosts.discard("")
+    return hosts
+
+
+def _record_view_source_ok(request):
+    """True, если Referer или Origin указывает на сам сайт."""
+    from urllib.parse import urlsplit
+
+    allowed = _record_view_allowed_hosts(request)
+    for header in ("HTTP_REFERER", "HTTP_ORIGIN"):
+        value = (request.META.get(header) or "").strip()
+        if not value or value.lower() == "null":
+            continue
+        try:
+            host = (urlsplit(value).hostname or "").lower()
+        except ValueError:
+            continue
+        if host and host in allowed:
+            return True
+    return False
+
+
+def _record_view_page_key(request):
+    """Путь страницы, с которой пришёл запрос (из Referer), без query/fragment."""
+    from urllib.parse import urlsplit
+
+    ref = (request.META.get("HTTP_REFERER") or "").strip()
+    try:
+        return (urlsplit(ref).path or "/").rstrip("/") or "/"
+    except ValueError:
+        return "/"
+
+
+def _record_view_is_duplicate(ip, page):
+    import hashlib
+
+    key = "bte_record_view:" + hashlib.sha1(("%s|%s" % (ip, page)).encode("utf-8")).hexdigest()
+    # cache.add атомарен: True только если ключа ещё не было
+    return not cache.add(key, 1, RECORD_VIEW_DEDUP_SECONDS)
+
+
 def record_geo_view(request):
     """API для скрытой фиксации реального просмотра, автообновления баз и записи в map_stats_archive.jsonl"""
+    if request.method != "GET":
+        return JsonResponse({"status": "ignored"}, status=405)
+    if not _record_view_source_ok(request):
+        return JsonResponse({"status": "ignored"})
+
     metrics_dir = os.path.join(settings.BASE_DIR, 'metrics')
     os.makedirs(metrics_dir, exist_ok=True)
 
@@ -3770,7 +3882,10 @@ def record_geo_view(request):
     legacy_archive_file = os.path.join(metrics_dir, 'map_stats_archive.json')
     archive_file = os.path.join(metrics_dir, 'map_stats_archive.jsonl')
 
-    ip = get_client_ip(request)
+    ip = get_ip_address(request) or ''
+    if _record_view_is_duplicate(ip, _record_view_page_key(request)):
+        return JsonResponse({"status": "duplicate"})
+
     is_local = (
         not ip
         or ip.startswith('127.')
@@ -3886,10 +4001,7 @@ def record_geo_view(request):
                     stats_changed = True
 
         if stats_changed:
-            temp_file = stats_file + ".tmp"
-            with open(temp_file, 'w', encoding='utf-8') as f:
-                json.dump(stats, f, ensure_ascii=False)
-            shutil.move(temp_file, stats_file)
+            _atomic_write_map_stats(stats_file, json.dumps(stats, ensure_ascii=False))
 
         # Новый уникальный читатель -> сбрасываем кэш API карты (все периоды)
         if stats_changed:
@@ -3914,8 +4026,7 @@ def record_geo_view(request):
             "user_agent": user_agent,
         }
 
-        with open(archive_file, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(archive_entry, ensure_ascii=False) + '\n')
+        _append_map_stats(archive_file, json.dumps(archive_entry, ensure_ascii=False) + '\n')
 
     except Exception as e:
         logger.warning(f"[GEOIP] Ошибка при обработке IP {ip}: {e}")

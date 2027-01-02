@@ -1,4 +1,5 @@
 {% extends "core/base.html" %}
+{% load settings %}
 
 {% block title %}{% trans "Accessibility" %}{% endblock %}
 
@@ -8,10 +9,12 @@
             <div class="{% if page.display_toc %}border-right medium-8 small-12{% else %}medium-12{% endif %} columns">
                 <div id="main_article">  
                     <h1 id="cms-title">{% trans "Accessibility" %} </h1>
-                    <hr aria-hidden="true" /> 
-                    {#% include "common/elements/a11y/janeway.html" %#}
-                    {#% include "common/elements/a11y/press.html" %#}
-                    {% include "common/elements/a11y/journal.html" %}
+                    <hr aria-hidden="true" />
+                    {% with a11y_info=request.journal|setting:'a11y_public_info' %}
+                        {% if a11y_info %}
+                            {{ a11y_info|safe }}
+                        {% endif %}
+                    {% endwith %}
                 </div>
             </div>
             

@@ -1,0 +1,23 @@
+/* BTE article Contents (JAN-12) — page-specific extras.
+   Panel look lives in nav-overlay.css (shared with the Foundation menu).
+   This file keeps the Article Options / A- A+ contrast fix (<= 1023px). */
+
+@media (max-width: 1023.98px) {
+  .mini-bar .title-bar-title {
+    color: #0a5799; min-height: 44px; display: inline-flex; align-items: center;
+  }
+  .mini-bar .title-bar-title .menu-icon::after {
+    background: #0a5799; box-shadow: 0 7px 0 #0a5799, 0 14px 0 #0a5799;
+  }
+  /* More specific than app.css (this file is linked from {% block head %}, before app.css). */
+  .mini-bar #options-menu ul.menu li a,
+  .mini-bar #options-menu ul.menu li button { color: #505a64; }
+  body.dark-theme .mini-bar, body.dark-theme .mini-bar .title-bar { background: #1e1e1e; }
+  body.dark-theme .mini-bar .title-bar-title { color: #8ec9f7; }
+  body.dark-theme .mini-bar .title-bar-title .menu-icon::after {
+    background: #8ec9f7; box-shadow: 0 7px 0 #8ec9f7, 0 14px 0 #8ec9f7;
+  }
+  body.dark-theme .mini-bar #options-menu ul.menu li a,
+  body.dark-theme .mini-bar #options-menu ul.menu li button { color: #d7dce1; }
+  body.dark-theme .mini-bar ul.menu li:hover { background: #2c2c2c; }
+}

@@ -38,6 +38,7 @@
                     {{ contact_form.subject|foundation }}
                     {{ contact_form.body|foundation }}
                     {{ contact_form.captcha|foundation }}
+                    {% include "common/elements/contact_antispam.html" %}
                     <button type="submit" class="success button">{% trans "Send Message" %}</button>
                 </form>
             </div>

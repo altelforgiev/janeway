@@ -9748,3 +9748,139 @@ msgstr "Толығырақ — Құпиялылық саясатында."
 #: themes/BTE/templates/elements/cookie_notice.html
 msgid "Got it"
 msgstr "Түсінікті"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Reviewer Tasks"
+msgstr "Рецензент тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Review Requests"
+msgstr "Рецензиялау сұраулары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Accepted Reviews"
+msgstr "Қабылданған рецензиялар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Completed Reviews"
+msgstr "Аяқталған рецензиялар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Requests"
+msgstr "Сұрауларды қарау"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyeditor"
+msgstr "Әдеби редактор"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Journal Manager"
+msgstr "Журнал менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Manager"
+msgstr "Өндіріс менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Manager"
+msgstr "Корректура менеджері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreader"
+msgstr "Корректор"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Reader"
+msgstr "Оқырман"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Section Editor"
+msgstr "Бөлім редакторы"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetter"
+msgstr "Беттеуші"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyeditor Tasks"
+msgstr "Әдеби редактор тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Copyedit Requests"
+msgstr "Редакциялау сұраулары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Accepted Requests"
+msgstr "Қабылданған сұраулар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Completed Requests"
+msgstr "Аяқталған сұраулар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Tasks"
+msgstr "Өндіріс тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Production Requests"
+msgstr "Өндіріс сұраулары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Articles in Production"
+msgstr "Өндірістегі мақалалар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreader Tasks"
+msgstr "Корректор тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Requests"
+msgstr "Корректура сұраулары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofing Corrections"
+msgstr "Корректура түзетулері"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetting"
+msgstr "Беттеу"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Articles in Typesetting"
+msgstr "Беттеудегі мақалалар"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Typesetting Tasks"
+msgstr "Беттеу тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Proofreading Tasks"
+msgstr "Корректура тапсырмалары"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Articles in Typesetting"
+msgstr "Беттеудегі мақалаларды қарау"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Typesetting Tasks"
+msgstr "Беттеу тапсырмаларын қарау"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "View Proofreading Tasks"
+msgstr "Корректура тапсырмаларын қарау"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "ID"
+msgstr "ID"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Submitted"
+msgstr "Жіберілген күні"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "Current Stage"
+msgstr "Ағымдағы кезең"
+
+#: themes/BTE/templates/core/dashboard.html
+msgid "No Articles Assigned"
+msgstr "Тағайындалған мақалалар жоқ"

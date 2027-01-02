@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bte_cover_credit 1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Issue"
+msgstr "Выпуск"
+
+msgid "Source URL"
+msgstr "Ссылка на источник"
+
+msgid "Link to the photo source page. The info icon is shown on the cover only when this field is filled in."
+msgstr "Ссылка на страницу источника фото. Значок информации на обложке показывается, только если это поле заполнено."
+
+msgid "Photo author"
+msgstr "Автор фото"
+
+msgid "Source name"
+msgstr "Источник"
+
+msgid "For example: Unsplash"
+msgstr "Например: Unsplash"
+
+msgid "License"
+msgstr "Лицензия"
+
+msgid "Note"
+msgstr "Примечание"
+
+msgid "Internal note, not shown on the site."
+msgstr "Служебное примечание, на сайте не показывается."
+
+msgid "Issue cover credit"
+msgstr "Сведения о фото обложки выпуска"
+
+msgid "Issue cover credits"
+msgstr "Сведения о фото обложек выпусков"
+
+msgid "Cover photo: %(credit)s"
+msgstr "Фото обложки: %(credit)s"
+
+msgid "Cover photo source"
+msgstr "Источник фото обложки"
+
+msgid "Enter a full link starting with http:// or https://."
+msgstr "Укажите полную ссылку, начинающуюся с http:// или https://."
+
+msgid "Cover photo credit saved for %(issue)s."
+msgstr "Сведения о фото обложки сохранены: %(issue)s."
+
+msgid "Cover Photo Credits"
+msgstr "Фото обложек выпусков"
+
+msgid "Plugins"
+msgstr "Плагины"
+
+msgid "Cover photo credits by issue"
+msgstr "Фото обложек по выпускам"
+
+msgid "Go back"
+msgstr "Назад"
+
+msgid "The info icon on the issue cover links to the photo source page. The icon is shown only when the source URL is filled in."
+msgstr "Значок информации на обложке выпуска ведёт на страницу источника фото. Значок показывается, только если заполнена ссылка на источник."
+
+msgid "View issue"
+msgstr "Открыть выпуск"
+
+msgid "Icon is shown"
+msgstr "Значок показывается"
+
+msgid "Icon is hidden"
+msgstr "Значок скрыт"
+
+msgid "This journal has no issues yet."
+msgstr "У журнала пока нет выпусков."

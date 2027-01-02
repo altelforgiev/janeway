@@ -171,8 +171,13 @@ class MaintenanceModeMiddleware(BaseMiddleware):
 
 
 class CounterCookieMiddleware(BaseMiddleware):
+    # JAN-22: эти пути не должны создавать анонимную сессию
+    SKIP_SESSION_PATHS = ("/api/record-view/",)
+
     @staticmethod
     def process_response(request, response):
+        if request.path in CounterCookieMiddleware.SKIP_SESSION_PATHS:
+            return response
         try:
             if not request.session.get("counter_tracking", None):
                 request.session["counter_tracking"] = str(uuid4())

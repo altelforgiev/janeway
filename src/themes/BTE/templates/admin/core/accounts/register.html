@@ -58,6 +58,18 @@
     .password-rules ul {
         margin-left: 20px;
     }
+    .register-card a {
+        color: #003d71;
+        text-decoration: underline;
+    }
+    .register-card a:hover,
+    .register-card a:focus {
+        color: #c8102e;
+    }
+    .register-card .red,
+    .register-card abbr.req {
+        color: #c8102e;
+    }
 </style>
 {% endblock css %}
 
@@ -70,13 +82,23 @@
 
             <div class="callout">
                 <h5>{% trans "Registering for" %} {{ request.journal.name|default:request.press.name }}</h5>
+                {% if journal_settings.general.display_register_page_notice and journal_settings.general.register_page_notice %}
+                <div class="register-page-notice">
+                    {{ journal_settings.general.register_page_notice|safe }}
+                </div>
+                {% else %}
                 <p>{% trans "By creating an account, you will be able to submit articles and track their progress." %}</p>
+                {% endif %}
             </div>
 
             <form method="POST">
                 {% csrf_token %}
+                {{ form.orcid }}
+
+                {% include "common/elements/orcid_registration.html" with button_classes="button expanded orcid-button" %}
 
                 {% include "elements/forms/errors.html" with form=form %}
+                {% include "admin/elements/forms/required_field_info.html" %}
 
                 <div class="row">
                     <div class="large-12 columns">
@@ -98,16 +120,9 @@
                         {{ form.last_name|foundation }}
                     </div>
                 </div>
-
                 <div class="row">
-                    <div class="large-4 columns">
-                        {{ form.department|foundation }}
-                    </div>
-                    <div class="large-4 columns">
-                        {{ form.institution|foundation }}
-                    </div>
-                    <div class="large-4 columns">
-                        {{ form.country|foundation }}
+                    <div class="large-3 columns">
+                        {{ form.suffix|foundation }}
                     </div>
                 </div>
 

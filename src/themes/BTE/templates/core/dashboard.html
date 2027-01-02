@@ -1,5 +1,8 @@
 {% extends "core/base.html" %}
 {% load i18n %}
+{% load roles %}
+{% load securitytags %}
+{% load role_count %}
 
 {% block title %}{% trans "Dashboard" %}{% endblock title %}
 
@@ -15,6 +18,16 @@
         font-size: 0.9rem;
         color: #666;
         text-transform: uppercase;
+    }
+    .dashboard-stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        gap: 1rem;
+        text-align: center;
+    }
+    .dashboard-stats .stat-item {
+        flex: 1 1 140px;
     }
     .dashboard-list {
         list-style: none;
@@ -81,6 +94,230 @@
         <hr aria-hidden="true" />
         {% endif %}
 
+        {% if is_reviewer %}
+        <div class="dashboard-section">
+            <h4>{% trans "Reviewer Tasks" %}</h4>
+            <div class="row text-center">
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_count }}</div>
+                    <div class="stat-label">{% trans "Review Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_accepted_count }}</div>
+                    <div class="stat-label">{% trans "Accepted Reviews" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ assigned_articles_for_user_review_completed_count }}</div>
+                    <div class="stat-label">{% trans "Completed Reviews" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'review_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
+        {% user_has_role request 'copyeditor' as copyeditor %}
+        {% if copyeditor and 'copyediting' in workflow_elements %}
+        <div class="dashboard-section">
+            <h4>{% trans "Copyeditor Tasks" %}</h4>
+            <div class="row text-center">
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ copyeditor_requests }}</div>
+                    <div class="stat-label">{% trans "Copyedit Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ copyeditor_accepted_requests }}</div>
+                    <div class="stat-label">{% trans "Accepted Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ copyeditor_completed_requests }}</div>
+                    <div class="stat-label">{% trans "Completed Requests" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'copyedit_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
+        {% user_has_role request 'typesetter' as typesetter %}
+        {% if typesetter and 'production' in workflow_elements %}
+        <div class="dashboard-section">
+            <h4>{% trans "Production Tasks" %}</h4>
+            <div class="row text-center">
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ typeset_tasks }}</div>
+                    <div class="stat-label">{% trans "Production Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ typeset_in_progress_tasks }}</div>
+                    <div class="stat-label">{% trans "Accepted Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ typeset_completed_tasks }}</div>
+                    <div class="stat-label">{% trans "Completed Requests" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'typesetter_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
+        {% user_has_role request 'production' as production %}
+        {% if production and 'production' in workflow_elements %}
+        <div class="dashboard-section">
+            <h4>{% trans "Production Manager" %}</h4>
+            <div class="row text-center">
+                <div class="large-12 columns">
+                    <div class="stat-number">{{ production_articles_count }}</div>
+                    <div class="stat-label">{% trans "Articles in Production" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'production_list' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
+        {% user_has_role request 'proofreader' as proofreader %}
+        {% if 'proofing' in workflow_elements %}
+            {% if proofreader or is_author %}
+            <div class="dashboard-section">
+                <h4>{% trans "Proofreader Tasks" %}</h4>
+                <div class="row text-center">
+                    <div class="large-4 columns">
+                        <div class="stat-number">{{ new_proofing }}</div>
+                        <div class="stat-label">{% trans "Proofing Requests" %}</div>
+                    </div>
+                    <div class="large-4 columns">
+                        <div class="stat-number">{{ active_proofing }}</div>
+                        <div class="stat-label">{% trans "Accepted Requests" %}</div>
+                    </div>
+                    <div class="large-4 columns">
+                        <div class="stat-number">{{ completed_proofing }}</div>
+                        <div class="stat-label">{% trans "Completed Requests" %}</div>
+                    </div>
+                </div>
+                <br>
+                <a href="{% url 'proofing_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+            </div>
+            <hr aria-hidden="true" />
+            {% endif %}
+        {% endif %}
+
+        {% if typesetter and 'proofing' in workflow_elements %}
+        <div class="dashboard-section">
+            <h4>{% trans "Proofing Corrections" %}</h4>
+            <div class="row text-center">
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ new_proofing_typesetting }}</div>
+                    <div class="stat-label">{% trans "Production Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ active_proofing_typesetting }}</div>
+                    <div class="stat-label">{% trans "Accepted Requests" %}</div>
+                </div>
+                <div class="large-4 columns">
+                    <div class="stat-number">{{ completed_proofing_typesetting }}</div>
+                    <div class="stat-label">{% trans "Completed Requests" %}</div>
+                </div>
+            </div>
+            <br>
+            <a href="{% url 'proofing_correction_requests' %}" class="button secondary small expanded">{% trans "View Requests" %}</a>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
+        {% if 'typesetting' in workflow_elements %}
+            {% if is_editor or production or typesetter or proofreader or is_author %}
+            {% typesetting_tasks_count as num_typesetting_tasks %}
+            {% proofreading_tasks_count as num_proofreading_tasks %}
+            {% articles_in_stage_count as num_articles_in_stage %}
+            <div class="dashboard-section">
+                <h4>{% trans "Typesetting" %}</h4>
+                <div class="dashboard-stats">
+                    {% if is_editor or production %}
+                    <div class="stat-item">
+                        <div class="stat-number">{{ num_articles_in_stage }}</div>
+                        <div class="stat-label">{% trans "Articles in Typesetting" %}</div>
+                    </div>
+                    {% endif %}
+                    {% if typesetter %}
+                    <div class="stat-item">
+                        <div class="stat-number">{{ num_typesetting_tasks }}</div>
+                        <div class="stat-label">{% trans "Typesetting Tasks" %}</div>
+                    </div>
+                    {% endif %}
+                    {% if proofreader or is_author %}
+                    <div class="stat-item">
+                        <div class="stat-number">{{ num_proofreading_tasks }}</div>
+                        <div class="stat-label">{% trans "Proofreading Tasks" %}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                <br>
+                <div class="button-group stacked small expanded">
+                    {% if is_editor or production %}
+                    <a href="{% url 'typesetting_articles' %}" class="button secondary">{% trans "View Articles in Typesetting" %} ({{ num_articles_in_stage }})</a>
+                    {% endif %}
+                    {% if typesetter %}
+                    <a href="{% url 'typesetting_assignments' %}" class="button secondary">{% trans "View Typesetting Tasks" %} ({{ num_typesetting_tasks }})</a>
+                    {% endif %}
+                    {% if proofreader or is_author %}
+                    <a href="{% url 'typesetting_proofreading_assignments' %}" class="button secondary">{% trans "View Proofreading Tasks" %} ({{ num_proofreading_tasks }})</a>
+                    {% endif %}
+                </div>
+            </div>
+            <hr aria-hidden="true" />
+            {% endif %}
+        {% endif %}
+
+        {% for element in request.journal.workflow_plugin_elements %}
+            {% if element.settings.dashboard_template %}
+                {% include element.settings.dashboard_template %}
+            {% endif %}
+        {% endfor %}
+
+        {% user_has_role request 'section-editor' as sectioneditor %}
+        {% if sectioneditor %}
+        <div class="dashboard-section">
+            <h4>{% trans "Section Editor" %}</h4>
+            <div class="table-scroll">
+                <table class="hover">
+                    <thead>
+                    <tr>
+                        <th>{% trans "ID" %}</th>
+                        <th>{% trans "Title" %}</th>
+                        <th>{% trans "Authors" %}</th>
+                        <th>{% trans "Submitted" %}</th>
+                        <th>{% trans "Current Stage" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for assignment in section_editor_articles %}
+                        <tr>
+                            <td>{{ assignment.article.pk }}</td>
+                            <td>
+                                <a href="{{ assignment.article.current_workflow_element_url }}">{{ assignment.article.safe_title }}</a>
+                            </td>
+                            <td>{{ assignment.article.author_list|se_can_see_pii:assignment.article }}</td>
+                            <td>{{ assignment.article.date_submitted|date }}</td>
+                            <td>{{ assignment.article.get_stage_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">{% trans "No Articles Assigned" %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <hr aria-hidden="true" />
+        {% endif %}
+
         <div class="dashboard-section">
             <h4>{% trans "Quick Actions" %}</h4>
             <div class="button-group">
@@ -93,7 +330,7 @@
         <div class="dashboard-section">
             <h4>{% trans "Account Info" %}</h4>
             <p><strong>{% trans "Role" %}:</strong>
-                {% if is_editor %}{% trans "Editor" %}{% elif is_author %}{% trans "Author" %}{% else %}{% trans "User" %}{% endif %}
+                {% user_roles request.journal request.user as account_roles %}{% for account_role in account_roles %}{% trans account_role.role.name %}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "User" %}{% endfor %}
             </p>
             <p><strong>{% trans "Email" %}:</strong> {{ request.user.email }}</p>
         </div>

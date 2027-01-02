@@ -36,6 +36,7 @@
                 {% bootstrap_field contact_form.subject %}
                 {% bootstrap_field contact_form.body %}
                 {% bootstrap_field contact_form.captcha %}
+                {% include "common/elements/contact_antispam.html" %}
                 <button type="submit" class="btn btn-primary">{% trans "Send Message" %}</button>
             </form>
         </div>
