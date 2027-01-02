@@ -605,8 +605,25 @@
     {% with article.get_doi as doi %}
     {% if doi %}
     <script src="{% static "BTE/js/article-metrics.js" %}"></script>
-    <script async src="https://badge.dimensions.ai/static/ai/badge.js" charset="utf-8"></script>
-    <script async src="https://embed.altmetric.com/assets/embed.js"></script>
+    <script>
+      /* JAN-48: load optional third-party scripts after the page has loaded. */
+      (function () {
+        function inject() {
+          ['https://badge.dimensions.ai/static/ai/badge.js', 'https://embed.altmetric.com/assets/embed.js'].forEach(function (url) {
+            var s = document.createElement('script');
+            s.async = true;
+            s.setAttribute('charset', 'utf-8');
+            s.src = url;
+            document.head.appendChild(s);
+          });
+        }
+        if (document.readyState === 'complete') {
+          setTimeout(inject, 0);
+        } else {
+          window.addEventListener('load', function () { setTimeout(inject, 0); }, {once: true});
+        }
+      })();
+    </script>
     {% endif %}
     {% endwith %}
 {% endblock js %}
